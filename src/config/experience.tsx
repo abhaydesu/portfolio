@@ -1,14 +1,3 @@
-import JavaScript from "@/components/technologies/javascript";
-import ReactIcon from "@/components/technologies/react-icon";
-import TailwindCss from "@/components/technologies/tailwind-css";
-
-
-export interface Technology {
-  name: string;
-  href: string;
-  icon: React.ReactNode;
-}
-
 export interface Experience {
   company: string;
   position: string;
@@ -21,7 +10,7 @@ export interface Experience {
   x?: string;
   linkedin?: string;
   github?: string;
-  technologies: Technology[];
+  technologies: { name: string; href: string }[];
   isCurrent: boolean;
   isBlur?: boolean;
 }
@@ -44,17 +33,14 @@ export const experiences: Experience[] = [
       {
         name: "React",
         href: "https://react.dev/",
-        icon: <ReactIcon />,
       },
       {
         name: "JavaScript",
         href: "https://javascript.com/",
-        icon: <JavaScript />,
       },
       {
         name: "Tailwind CSS",
         href: "https://tailwindcss.com/",
-        icon: <TailwindCss />,
       },
     ],
     website: "https://seeqlo.com",

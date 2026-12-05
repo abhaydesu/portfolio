@@ -10,87 +10,12 @@
 
 export type Sprite = { rows: string[]; pal: Record<string, string> };
 
-const PAL: Record<string, string> = {
+export const PAL: Record<string, string> = {
   f: "#d9b384", // fawn
   F: "#b08656", // fawn in shadow, and his paws
   m: "#2b231e", // black: ears, eyes, nose
   M: "#5a4a40", // his muzzle
   t: "#c99d6c", // his tail
-};
-
-// sat facing you: eyes shut and content, open (looking at you), and his
-// tail going
-const sit = (eyes: string, wag: boolean): Sprite => ({
-  rows: [
-    ".mfffffm.",
-    "mmfFfFfmm",
-    eyes,
-    ".ffMmMff.",
-    wag ? "..fMMMf.t" : "..fMMMf..",
-    wag ? ".fffffffF" : ".fffffff.",
-    "fffffffff",
-    "ffffffffF",
-    ".FF...FF.",
-  ],
-  pal: PAL,
-});
-export const PUG_SIT = {
-  rest: sit(".fMMfMMf.", false),
-  restWag: sit(".fMMfMMf.", true),
-  look: sit(".fmffmff.", false),
-  lookWag: sit(".fmffmff.", true),
-};
-
-// lying down asleep, his head on his paws
-export const PUG_ASLEEP: Sprite = {
-  rows: [
-    ".fff.....",
-    "mfffm.tt.",
-    "MffffftFt",
-    "MmFffffff",
-    ".MfffffFF",
-    "..FF.FF..",
-  ],
-  pal: PAL,
-};
-
-// by day, about his business: two steps of a trot, and a pounce
-export const PUG_TROT: Sprite[] = [
-  {
-    rows: [
-      "......fff.",
-      ".tt..mffff",
-      "t..t.ffmff",
-      ".ttfffffMm",
-      "..ffffffM.",
-      "..fFfffF..",
-      "..f.F.f.F.",
-    ],
-    pal: PAL,
-  },
-  {
-    rows: [
-      "......fff.",
-      ".tt..mffff",
-      "t..t.ffmff",
-      ".ttfffffMm",
-      "..ffffffM.",
-      "..fFfffF..",
-      "...fF.fF..",
-    ],
-    pal: PAL,
-  },
-];
-export const PUG_POUNCE: Sprite = {
-  rows: [
-    ".......fff.",
-    ".tt...mffff",
-    "t..t..ffmff",
-    ".ttffffffMm",
-    "..fFffffM..",
-    ".fF.....fF.",
-  ],
-  pal: PAL,
 };
 
 /* ---------- by the page's thanks ---------- */

@@ -215,6 +215,7 @@ const colourOf = (el: HTMLElement, night: boolean) => {
 
 export const Cursors = () => {
   useEffect(() => {
+    if (matchMedia("(pointer: coarse)").matches) return;
     const style = document.createElement("style");
     style.dataset.cursors = "";
     document.head.append(style);
@@ -330,10 +331,14 @@ export const Cursors = () => {
     };
 
     write();
-    // (and every picture loaded now, the night's too, so none has to load
-    // the moment it's first wanted)
-    for (const [a, b] of drawn.values())
-      for (const src of [a, b]) new Image().src = src;
+    // (and every picture loaded once the page is idle, the night's too, so
+    // none has to load the moment it's first wanted)
+    const idle =
+      window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1500));
+    idle(() => {
+      for (const [a, b] of drawn.values())
+        for (const src of [a, b]) new Image().src = src;
+    });
     // things coming in that have a colour
     const arrivals = new MutationObserver((records) => {
       if (

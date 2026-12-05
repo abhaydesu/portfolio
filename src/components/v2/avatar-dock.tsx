@@ -400,12 +400,17 @@ export const AvatarDock = () => {
         l.tx = d ? (dx / d) * Math.min(pull, d * 0.5) : 0;
         l.ty = d ? (dy / d) * Math.min(pull, d * 0.5) : 0;
         l.tg = d < B.r ? 1 : 0;
-      } else l.tx = l.ty = l.tg = 0;
-      go();
+        go();
+      } else if (l.tx || l.ty || l.tg || l.x || l.y || l.grow) {
+        l.tx = l.ty = l.tg = 0;
+        go();
+      }
     };
     const onLeave = () => {
-      l.tx = l.ty = l.tg = 0;
-      go();
+      if (l.tx || l.ty || l.tg || l.x || l.y || l.grow) {
+        l.tx = l.ty = l.tg = 0;
+        go();
+      }
     };
 
     const box = el.getBoundingClientRect();
@@ -499,6 +504,7 @@ export const AvatarDock = () => {
           src="/about/avatar-2.jpeg"
           alt="Abhay Singh"
           fill
+          priority
           sizes="56px"
           quality={90}
           className="object-cover"

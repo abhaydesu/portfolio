@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/use-media-query";
 
@@ -152,7 +152,7 @@ export const PhotoTable = ({
           const s = scatter(i);
           const at = delay + order.indexOf(i) * 0.06;
           return (
-            <motion.div
+            <m.div
               key={src}
               drag={canDrag}
               dragConstraints={table}
@@ -199,7 +199,7 @@ export const PhotoTable = ({
                   />
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           );
         })}
     </div>

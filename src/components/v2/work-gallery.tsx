@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import {
   AnimatePresence,
-  motion,
+  m,
   useIsPresent,
   useReducedMotion,
   type Variants,
@@ -148,7 +148,8 @@ export const WorkSection = () => {
   // a change of layout starts again from the first page
   useEffect(() => setAt(0), [cols]);
 
-  const grid = { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` };
+  const grid =
+    "grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 sm:gap-y-8 min-[72rem]:grid-cols-4";
 
   return (
     <section className="flex flex-col gap-6">
@@ -206,15 +207,16 @@ export const WorkSection = () => {
       {/* on a wide screen, four columns, reaching a column past the page's
         either side, the page's two in the middle ones; so they sit exactly
         where they would in the column alone */}
-      <div id="work-more" className={cn(wide && "mx-[calc(-50%-0.75rem)]")}>
-        <ul className="grid gap-x-6 gap-y-10 sm:gap-y-8" style={grid}>
+      <div id="work-more" className="min-[72rem]:mx-[calc(-50%-0.75rem)]">
+        <ul className={grid}>
           {Array.from({ length: head }, (_, i) => (
             <Slot
-              key={i}
+              key={wide ? i : i + 1}
               project={inSlot(i)}
               cell={cell(i)}
               at={at}
               still={still}
+              className={!wide && i === 0 ? "min-[72rem]:col-start-2" : undefined}
             />
           ))}
         </ul>
@@ -222,8 +224,9 @@ export const WorkSection = () => {
         {/* the rows beneath. their space opens as they come, and folds only
           once they've gone; with no gap of the section's own, so the space
           above them goes with them */}
-        <motion.div
+        <m.div
           className="[overflow-y:clip]"
+          style={{ height: 0 }}
           initial={false}
           animate={{
             height: open ? "auto" : 0,
@@ -234,10 +237,7 @@ export const WorkSection = () => {
                 : { duration: 0.4, ease: SHUT, delay: LEAVE * 0.8 },
           }}
         >
-          <ul
-            className="grid gap-x-6 gap-y-10 pt-10 sm:gap-y-8 sm:pt-8"
-            style={grid}
-          >
+          <ul className={cn(grid, "pt-10 sm:pt-8")}>
             {Array.from({ length: per - head }, (_, k) => (
               <Slot
                 key={k + head}
@@ -268,7 +268,7 @@ export const WorkSection = () => {
               />
             </div>
           )}
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );
@@ -326,13 +326,15 @@ const Slot = ({
   cell: c,
   at,
   still,
+  className,
 }: {
   project?: Project;
   cell: Cell;
   at: number;
   still: boolean;
+  className?: string;
 }) => (
-  <li className="relative min-w-0">
+  <li className={cn("relative min-w-0", className)}>
     {/* (kept out of search snippets: it's only there for its height) */}
     <div aria-hidden data-nosnippet className="invisible flex flex-col gap-3">
       <div className="aspect-[16/9]" />
@@ -360,51 +362,59 @@ const Placed = ({
   still: boolean;
 }) => {
   const present = useIsPresent();
+  const [bornStill] = useState(still);
   return (
-    <motion.div
+    <m.div
       className={cn(
         "absolute inset-x-0 top-0 opacity-(--shown)",
         still && !present && "invisible",
       )}
       style={{ "--shown": 1 } as React.CSSProperties}
       custom={c}
-      variants={still ? undefined : cellMotion}
-      initial="away"
+      variants={cellMotion}
+      initial={bornStill || still ? false : "away"}
       animate="here"
-      exit="gone"
+      exit={still ? undefined : "gone"}
     >
       <Tile project={p} />
-    </motion.div>
+    </m.div>
   );
 };
 
 /* ---------- a project ---------- */
 
-const Shot = ({ project: p, sizes }: { project: Project; sizes: string }) => (
-  <>
-    <Image
-      src={p.src}
-      alt={title(p)}
-      fill
-      sizes={sizes}
-      className={cn("object-cover object-top", p.darkSrc && "dark:hidden")}
-    />
-    {p.darkSrc && (
+const Shot = ({ project: p, sizes }: { project: Project; sizes: string }) => {
+  // the two always on show are above the fold, so their day pictures load
+  // straight away rather than waiting on lazy-load intersection
+  const eager = FEATURED.includes(p);
+  return (
+    <>
       <Image
-        src={p.darkSrc}
-        alt=""
+        src={p.src}
+        alt={title(p)}
         fill
+        priority={eager}
         sizes={sizes}
-        className="hidden object-cover object-top dark:block"
+        className={cn("object-cover object-top", p.darkSrc && "dark:hidden")}
       />
-    )}
-  </>
-);
+      {p.darkSrc && (
+        <Image
+          src={p.darkSrc}
+          alt=""
+          fill
+          sizes={sizes}
+          className="hidden object-cover object-top dark:block"
+        />
+      )}
+    </>
+  );
+};
 
 // each of the two sits on a mat in its own colour, drawn from the site
 // by day a pale wash of the site's colours; at night the same hue, low
 const MAT: Record<number, string> = {
-  1: ld("#f6e6d8", "#2a211b"),
+  // hash-it: a pale ice-blue wash of its accent, twilight slate by night
+  1: ld("#dfe6f4", "#19202e"),
   // baithak: a wash of its violet board
   2: ld("#e9e5f2", "#1f1b2a"),
   // order book: a pale bench, green and red on white

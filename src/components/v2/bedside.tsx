@@ -4,13 +4,144 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import {
   AnimatePresence,
-  motion,
+  m,
   useAnimate,
   useReducedMotion,
 } from "motion/react";
 import { cn } from "@/lib/utils";
 import { hand } from "./fonts";
-import { SHELVES, type Book } from "./data";
+
+// the reading panel's shelves. covers in public/books; spine is the colour
+// of the book's spine and ink its lettering, pages sets how thick it stands
+export type Book = {
+  title: string;
+  author: string;
+  cover: string;
+  spine: string;
+  ink: string;
+  pages: number;
+  // a shorter title for the spine, where the full one won't fit
+  spineTitle?: string;
+};
+
+const book = (
+  slug: string,
+  title: string,
+  author: string,
+  spine: string,
+  ink: string,
+  pages: number,
+  spineTitle?: string,
+): Book => ({
+  title,
+  author,
+  cover: `/books/${slug}.jpg`,
+  spine,
+  ink,
+  pages,
+  spineTitle,
+});
+
+const SHELVES: { id: string; label: string; books: Book[] }[] = [
+  {
+    id: "favourites",
+    label: "five i'd recommend",
+    books: [
+      book(
+        "travelling-cat",
+        "The Travelling Cat Chronicles",
+        "Hiro Arikawa",
+        "#e8ebef",
+        "#27375a",
+        256,
+        "Travelling Cat",
+      ),
+      book(
+        "miss-prym",
+        "The Devil and Miss Prym",
+        "Paulo Coelho",
+        "#5d7d66",
+        "#f1eee2",
+        208,
+        "Devil and Miss Prym",
+      ),
+      book(
+        "one-more-day",
+        "For One More Day",
+        "Mitch Albom",
+        "#2b0c0c",
+        "#d8b277",
+        197,
+      ),
+      book(
+        "if-cats",
+        "If Cats Disappeared from the World",
+        "Genki Kawamura",
+        "#f2f0e5",
+        "#262626",
+        176,
+        "If Cats Disappeared",
+      ),
+      book(
+        "algernon",
+        "Flowers for Algernon",
+        "Daniel Keyes",
+        "#eef2f6",
+        "#cf5a2c",
+        311,
+      ),
+    ],
+  },
+  {
+    id: "reading",
+    label: "on the nightstand",
+    books: [
+      book(
+        "kamogawa",
+        "The Kamogawa Food Detectives",
+        "Hisashi Kashiwai",
+        "#40bcb0",
+        "#1b2b5a",
+        224,
+        "Kamogawa Food Detectives",
+      ),
+      book(
+        "coffee",
+        "Before the Coffee Gets Cold",
+        "Toshikazu Kawaguchi",
+        "#f3f0e8",
+        "#3f9396",
+        224,
+        "Before the Coffee…",
+      ),
+    ],
+  },
+  {
+    id: "next",
+    label: "the pile that keeps growing",
+    books: [
+      book("1984", "1984", "George Orwell", "#b3130f", "#f6eee4", 328),
+      book(
+        "library",
+        "What You Are Looking For Is in the Library",
+        "Michiko Aoyama",
+        "#dce9f5",
+        "#2a2f3a",
+        288,
+        "In the Library",
+      ),
+      book(
+        "red-rising",
+        "Red Rising",
+        "Pierce Brown",
+        "#111111",
+        "#d9312a",
+        382,
+      ),
+      book("held", "Held", "Anne Michaels", "#efede4", "#2b2b2b", 240),
+    ],
+  },
+];
 
 /*
  * Books on the bedside table, seen from above, like the toy box, the prints
@@ -181,7 +312,7 @@ export const Bedside = ({
       <div className="relative h-4 text-xs">
         <AnimatePresence mode="wait" initial={false}>
           {shown && (
-            <motion.p
+            <m.p
               key={by(shown.book)}
               className="absolute inset-0 truncate text-center"
               initial={{ opacity: 0, y: 3 }}
@@ -195,7 +326,7 @@ export const Bedside = ({
                 · {shown.book.author}
                 {shown.reading && ", reading now"}
               </span>
-            </motion.p>
+            </m.p>
           )}
         </AnimatePresence>
       </div>
@@ -258,7 +389,7 @@ const Lying = ({
     >
       <SetDown delay={delay} className="absolute inset-0" drop>
         {/* lifted towards you, turning a little straighter */}
-        <motion.span
+        <m.span
           className="absolute inset-0 block"
           initial={false}
           animate={
@@ -308,7 +439,7 @@ const Lying = ({
               <span className="absolute inset-0 bg-[linear-gradient(90deg,rgb(0_0_0/0.22),rgb(0_0_0/0.03)_5%,transparent_9%,rgb(255_255_255/0.12)_40%,transparent_70%)]" />
             </span>
           </span>
-        </motion.span>
+        </m.span>
       </SetDown>
     </button>
   );

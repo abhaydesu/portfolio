@@ -6,7 +6,7 @@ import { groundMask } from "./ground";
 import { preload } from "react-dom";
 import {
   AnimatePresence,
-  motion,
+  m,
   useIsPresent,
   type Variants,
 } from "motion/react";
@@ -228,7 +228,7 @@ export const HobbyPanel = ({
     // outer layer is positioned and unclipped so the effect can bleed past the
     // card; the card itself scrolls when content overflows. `layout` glides it
     // between its docked spot and the centred window.
-    <motion.div
+    <m.div
       ref={ref}
       layout
       data-hobby-panel={hobby.id}
@@ -267,7 +267,7 @@ export const HobbyPanel = ({
         expanded={expanded}
         sky={hobby.id === "fireside" ? skyOf(mood) : undefined}
       />
-      <motion.div
+      <m.div
         ref={card}
         layout
         transition={LAYOUT}
@@ -277,7 +277,7 @@ export const HobbyPanel = ({
           expanded ? "gap-6 p-8" : "gap-4 p-5",
         )}
       >
-        <motion.div
+        <m.div
           layout="position"
           transition={LAYOUT}
           className="flex items-center justify-between"
@@ -317,7 +317,7 @@ export const HobbyPanel = ({
               {expanded && "close"} <Close />
             </button>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* the docked content steps aside quickly; the window's fades in once
           the glide is mostly done, so nothing is seen mid-stretch. the one
@@ -326,7 +326,7 @@ export const HobbyPanel = ({
           out at once, so a window sized to its content glides straight to
           its final height instead of jumping when the swap lands */}
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div
+          <m.div
             key={expanded ? "more" : "less"}
             layout="position"
             // a variable the opacity reads, as with the panel
@@ -355,10 +355,10 @@ export const HobbyPanel = ({
                 onClose={onClose}
               />
             )}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 };
 
@@ -390,7 +390,7 @@ const Ground = ({
     return () => ro.disconnect();
   }, [hobby.id, expanded]);
   return (
-    <motion.div
+    <m.div
       ref={el}
       aria-hidden
       data-ground={hobby.id}

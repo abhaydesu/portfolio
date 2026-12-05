@@ -1,18 +1,360 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { FIRESIDE, firesideTopics, type Beat } from "./data";
 import { sceneOf, type Mood, type Scene } from "./fireside-mood";
-import {
-  PUG_ASLEEP,
-  PUG_POUNCE,
-  PUG_SIT,
-  PUG_TROT,
-  type Sprite,
-} from "./pug-sprites";
+import { PAL as PUG_PAL, type Sprite } from "./pug-sprites";
 import { crt } from "./fonts";
+
+// what the old man by the fire says, in order. `quote` lines are ones that
+// stuck with me, and carry where they came from; the rest is him talking
+/*
+ * The old man by the fire. A scene, not a list of quotes: narration sets it,
+ * he talks, and you pick what to ask him next. Everything he says is his own
+ * hard-won sense, in his own words.
+ */
+type Beat = { by: "him" | "scene"; say: string };
+type Topic = {
+  id: string;
+  ask: string;
+  beats: Beat[];
+  // does the scene's chore: a log on the fire, a bite on the line, a fresh
+  // coffee
+  stoke?: boolean;
+};
+
+const him = (say: string): Beat => ({ by: "him", say });
+const scene = (say: string): Beat => ({ by: "scene", say });
+
+// what the old man says, which hangs on what he's up to (see
+// fireside-mood.ts): the advice is the same whatever the weather, but how he
+// says hello, what you can do for him, and his asides aren't
+type SceneLines = {
+  opening: Beat[];
+  // the scene line that opens his first answer, while he thinks
+  musing: string;
+  // the thing you can do for him: throw on a log, bait his hook, pour him
+  // a coffee. the scene answers it
+  chore: Topic;
+  quiet: string;
+  // what he says between topics, in turn
+  again: string[];
+  // once you've asked him everything
+  spent: string;
+  farewell: Beat[];
+  // if you sit back down after saying goodbye
+  back: string;
+  // what he, and his pug, say when you poke them, in turn
+  poked: { man: string[]; pug: string[] };
+};
+
+const LOOK = him(
+  "you've got that look. somewhere to be, something to prove. i had it too, once.",
+);
+const SLOPE_BACK = him(
+  "come back when you've climbed a bit. tell me the slope, not the number.",
+);
+
+const NIGHT: SceneLines = {
+  opening: [
+    scene(
+      "a fire, a log, and an old man poking at the coals like they owe him money.",
+    ),
+    him("ah. a visitor. sit, sit. the log's dry and the fire's honest."),
+    LOOK,
+    him("go on then. what's keeping you up?"),
+  ],
+  musing: "he turns the stick over in the coals before he answers.",
+  chore: {
+    id: "chore",
+    ask: "(throw a log on)",
+    stoke: true,
+    beats: [
+      scene(
+        "you drop a log on. the fire takes it, and sparks climb off into the dark.",
+      ),
+      him("easy. too much at once and it only smokes."),
+      him(
+        "same with learning. a little every night outlasts a lot all at once.",
+      ),
+    ],
+  },
+  quiet: "neither of you says anything. the fire does the talking for a while.",
+  again: [
+    "hm. what else?",
+    "the night's long. ask away.",
+    "go on. i'm not going anywhere.",
+  ],
+  spent:
+    "i've talked more tonight than all winter. the fire's low, and so am i.",
+  farewell: [
+    him("go on, then. the fire'll keep."),
+    SLOPE_BACK,
+    scene(
+      "he turns back to the coals. behind you, the pond keeps catching the moon.",
+    ),
+  ],
+  back: "back already? sit. there's always more wood.",
+  poked: {
+    man: [
+      "hm? i'm awake.",
+      "poke the fire, not me.",
+      "the hat stays on.",
+      "sit closer. it's warmer.",
+      "the pug was here first. i just bring the wood.",
+      "same moon as last night. still good.",
+    ],
+    pug: ["snrk.", "*snort*", "...", "(he picks the fire over you.)"],
+  },
+};
+
+const DAY: SceneLines = {
+  opening: [
+    scene(
+      "an old man on an upturned crate, fishing a pond that may or may not have fish in it. his pug is losing to a butterfly.",
+    ),
+    him(
+      "ah. a visitor. mind the line. the crate's taken, but the grass is free.",
+    ),
+    LOOK,
+    him("go on then. the fish aren't talking. you might as well."),
+  ],
+  musing: "he reels in a little before he answers.",
+  chore: {
+    id: "chore",
+    ask: "(bait his hook)",
+    stoke: true,
+    beats: [
+      scene(
+        "you thread a worm on. he casts, and before long the float goes under.",
+      ),
+      him("there. most of fishing is waiting, and most of waiting is fishing."),
+      him(
+        "same with learning. you show up and you cast. you don't get to pick the day it bites.",
+      ),
+    ],
+  },
+  quiet:
+    "neither of you says anything. the float bobs, and the pug pounces, and misses.",
+  again: [
+    "hm. what else?",
+    "the fish are in no hurry. ask away.",
+    "go on. i'm not going anywhere.",
+  ],
+  spent: "i've talked more today than all season. and the fish still won't.",
+  farewell: [
+    him("go on, then. the pond'll keep."),
+    SLOPE_BACK,
+    scene(
+      "he settles back on his crate. behind you, the pug is still losing to the butterfly.",
+    ),
+  ],
+  back: "back already? sit. the fish certainly aren't keeping me busy.",
+  poked: {
+    man: [
+      "shh. you'll scare them.",
+      "hm? i'm watching the float.",
+      "the hat stays on.",
+      "it's not about the fish.",
+      "the pug's having a better day than me.",
+      "same pond as yesterday. still good.",
+    ],
+    pug: ["boof!", "(he's busy.)", "snrk?", "(the butterfly gets away again.)"],
+  },
+};
+
+const RAIN: SceneLines = {
+  opening: [
+    scene(
+      "rain on canvas, a lantern, and an old man in the mouth of his tent with both hands round a mug.",
+    ),
+    him("ah. a visitor. in, in, before you drown. mind the pug."),
+    LOOK,
+    him("go on then. it's not letting up. what's on your mind?"),
+  ],
+  musing: "he blows on his coffee before he answers.",
+  chore: {
+    id: "chore",
+    ask: "(pour him more coffee)",
+    stoke: true,
+    beats: [
+      scene("you top up his mug. the steam curls up into the lantern light."),
+      him("easy. a little at a time, or you only burn your tongue."),
+      him("same with learning. a cup a day outlasts a pot all at once."),
+    ],
+  },
+  quiet: "neither of you says anything. the rain does the talking for a while.",
+  again: [
+    "hm. what else?",
+    "it's raining. we've got time. ask away.",
+    "go on. i'm not going anywhere. nobody is.",
+  ],
+  spent:
+    "i've talked more today than all monsoon. the coffee's cold, and so am i.",
+  farewell: [
+    him("go on, then. it rains the same whether you hurry or not."),
+    SLOPE_BACK,
+    scene(
+      "he pulls the blanket up. behind you, the rain keeps drumming on the pond.",
+    ),
+  ],
+  back: "back already? come in. there's always more coffee.",
+  poked: {
+    man: [
+      "hm? i'm awake.",
+      "careful. it's hot.",
+      "the hat stays on. even in here.",
+      "listen to it. best sound there is.",
+      "the pug was here first. i just bring the coffee.",
+      "it'll stop when it stops.",
+    ],
+    pug: ["snrk.", "*snore*", "...", "(he curls up tighter.)"],
+  },
+};
+
+const FIRESIDE = {
+  night: NIGHT,
+  day: DAY,
+  rain: RAIN,
+  // with thunder in it, the rain's first line
+  storm: scene(
+    "thunder close by, rain on canvas, and an old man in the mouth of his tent with both hands round a mug.",
+  ),
+  farewell: "i should get going.",
+};
+
+// what you can ask him, in this order: the three he has answers to, the
+// thing you can do for him, and sitting quietly
+const firesideTopics = (lines: SceneLines): Topic[] => [
+  {
+    id: "slope",
+    ask: "how do i get good at this?",
+    beats: [
+      scene(lines.musing),
+      him(
+        "nobody starts good. where you begin is a small number, and it matters less than you'd think.",
+      ),
+      him(
+        "what matters is how steep you climb. keep the slope, give it a few winters, and the lines always cross.",
+      ),
+      him(
+        "make the thing work before you make it pretty, and pretty before fast. everyone wants to start with fast.",
+      ),
+    ],
+  },
+  {
+    id: "ahead",
+    ask: "everyone seems so far ahead.",
+    beats: [
+      scene("he laughs, and it turns into a cough."),
+      him(
+        "ahead on what road? they didn't start where you did, and they're not going where you're going.",
+      ),
+      him(
+        "race the one you were last spring. it's the only race with fair rules.",
+      ),
+      him(
+        "count another man's fire long enough and yours goes out while you're counting.",
+      ),
+    ],
+  },
+  {
+    id: "finish",
+    ask: "i never finish things.",
+    beats: [
+      him("starting's the easy part. it's all promise and no proof."),
+      him(
+        "finish small things. one small finished thing teaches more than ten big ones left half built.",
+      ),
+      him(
+        "and let it out the door before you're proud of it. the pride comes with the second one.",
+      ),
+    ],
+  },
+  lines.chore,
+  {
+    id: "quiet",
+    ask: "(sit quietly)",
+    beats: [
+      scene(lines.quiet),
+      him("good. most people never learn that one."),
+      him(
+        "you don't have to fill every silence. the best thinking happens in them.",
+      ),
+    ],
+  },
+];
+
+// the old man's pug in his scene, one character per pixel ("." is clear)
+const sit = (eyes: string, wag: boolean): Sprite => ({
+  rows: [
+    ".mfffffm.",
+    "mmfFfFfmm",
+    eyes,
+    ".ffMmMff.",
+    wag ? "..fMMMf.t" : "..fMMMf..",
+    wag ? ".fffffffF" : ".fffffff.",
+    "fffffffff",
+    "ffffffffF",
+    ".FF...FF.",
+  ],
+  pal: PUG_PAL,
+});
+const PUG_SIT = {
+  rest: sit(".fMMfMMf.", false),
+  restWag: sit(".fMMfMMf.", true),
+  look: sit(".fmffmff.", false),
+  lookWag: sit(".fmffmff.", true),
+};
+const PUG_ASLEEP: Sprite = {
+  rows: [
+    ".fff.....",
+    "mfffm.tt.",
+    "MffffftFt",
+    "MmFffffff",
+    ".MfffffFF",
+    "..FF.FF..",
+  ],
+  pal: PUG_PAL,
+};
+const PUG_TROT: Sprite[] = [
+  {
+    rows: [
+      "......fff.",
+      ".tt..mffff",
+      "t..t.ffmff",
+      ".ttfffffMm",
+      "..ffffffM.",
+      "..fFfffF..",
+      "..f.F.f.F.",
+    ],
+    pal: PUG_PAL,
+  },
+  {
+    rows: [
+      "......fff.",
+      ".tt..mffff",
+      "t..t.ffmff",
+      ".ttfffffMm",
+      "..ffffffM.",
+      "..fFfffF..",
+      "...fF.fF..",
+    ],
+    pal: PUG_PAL,
+  },
+];
+const PUG_POUNCE: Sprite = {
+  rows: [
+    ".......fff.",
+    ".tt...mffff",
+    "t..t..ffmff",
+    ".ttffffffMm",
+    "..fFffffM..",
+    ".fF.....fF.",
+  ],
+  pal: PUG_PAL,
+};
 
 /*
  * The old man, at the foot of the page: following his pug from beside the
@@ -2177,7 +2519,7 @@ const Island = ({
       {/* what he (or the pug) says back, the way an old game pops it up */}
       <AnimatePresence>
         {bubble && (
-          <motion.span
+          <m.span
             key={bubble.n + bubble.who}
             role="status"
             initial={{ opacity: 0, y: 4 }}
@@ -2195,7 +2537,7 @@ const Island = ({
               aria-hidden
               className="absolute top-full left-1/2 -ml-1 h-1.5 w-2 bg-[#f3ecdc] [clip-path:polygon(0_0,100%_0,50%_100%)]"
             />
-          </motion.span>
+          </m.span>
         )}
       </AnimatePresence>
 

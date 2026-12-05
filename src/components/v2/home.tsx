@@ -25,7 +25,12 @@ import {
   InternshipWord,
   PostcardWord,
 } from "./intro-bits";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  LazyMotion,
+  m,
+  useReducedMotion,
+} from "motion/react";
 import {
   HobbyPanel,
   pillTarget,
@@ -50,6 +55,9 @@ import { HaikyuWord } from "./haikyu-spike";
 import { AvatarDock } from "./avatar-dock";
 import { SunsetFooter } from "./sunset";
 import { ld } from "./theme";
+
+// motion's engine, fetched on its own once the page is up (motion-features.ts)
+const motionFeatures = () => import("./motion-features").then((f) => f.default);
 
 export const Home = ({
   football,
@@ -115,6 +123,7 @@ export const Home = ({
   return (
     // the page's palette lives on this wrapper (see .v2 in globals.css), so
     // it follows the theme without touching the site's older pages
+    <LazyMotion features={motionFeatures} strict>
     <div className="v2">
       <ClickFeedback />
       <Cursors />
@@ -179,7 +188,7 @@ export const Home = ({
       {/* behind an opened-up window; clicking it sends the window home */}
       <AnimatePresence>
         {expanded && (
-          <motion.div
+          <m.div
             key="backdrop"
             aria-hidden
             onClick={closeHobby}
@@ -192,6 +201,7 @@ export const Home = ({
         )}
       </AnimatePresence>
     </div>
+    </LazyMotion>
   );
 };
 
@@ -274,7 +284,7 @@ const InPage = ({
     // reaches 20px past the panel; overflow-clip-margin can't be used, as it
     // only works when both axes clip, and not at all in Safari). the room
     // below is given back with a margin, so it takes no space in the page
-    <motion.div
+    <m.div
       className="-mt-[88px] [overflow-y:clip] md:-mt-[104px]"
       initial={false}
       animate={{ height: open ? h : 0, marginBottom: open ? -EDGE_ROOM : 0 }}
@@ -290,7 +300,7 @@ const InPage = ({
       <div ref={inner} className="pt-10" style={{ paddingBottom: EDGE_ROOM }}>
         {children}
       </div>
-    </motion.div>
+    </m.div>
   );
 };
 
@@ -435,19 +445,22 @@ const Bio = () => (
   </div>
 );
 
-// what the page fetches ahead of being asked: the hobby panels once it's
-// idle, and the toy box's cars once the about text is getting near (so a
-// phone on a slow line isn't spending on them before it's even looked)
+// what the page fetches ahead of being asked: the hobby panels and the toy
+// box's cars once the about text is getting near (so a phone on a slow line
+// isn't spending on them — or running their script during initial load —
+// before it's even looked)
 const Warm = () => {
   useEffect(() => {
-    whenIdle(() => void warmPanels());
     const about = document.getElementById("about");
     if (!about) return;
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
-        whenIdle(() => void import("./hot-wheels").then((m) => m.warmCars()));
+        whenIdle(() => {
+          void warmPanels();
+          void import("./hot-wheels").then((m) => m.warmCars());
+        });
       },
       { rootMargin: "300px 0px" },
     );
@@ -477,10 +490,37 @@ function useNotice(ref: React.RefObject<HTMLDivElement | null>) {
     let at: { x: number; y: number } | null = null;
     const REACH = 130; // px from a thing at which it starts to notice
 
+    // cached while the pointer's over the paragraph: neither the words nor
+    // their icons move unless the page scrolls, so we don't query the DOM or
+    // read layout on every pointermove frame
+    type Item = {
+      el: HTMLElement;
+      box: DOMRect;
+      cx: number;
+      cy: number;
+    };
+    let items: Item[] | null = null;
+    const measure = () => {
+      items = Array.from(
+        el.querySelectorAll<HTMLElement>("[data-near]"),
+        (item) => {
+          const box = item.getBoundingClientRect();
+          const icon = item.querySelector(".near-icon") ?? item;
+          const c = icon === item ? box : icon.getBoundingClientRect();
+          return {
+            el: item,
+            box,
+            cx: c.left + c.width / 2,
+            cy: c.top + c.height / 2,
+          };
+        },
+      );
+    };
+
     const update = () => {
       frame = 0;
-      const items = el.querySelectorAll<HTMLElement>("[data-near]");
-      for (const item of items) {
+      if (!items) measure();
+      for (const { el: item, box: r, cx, cy } of items!) {
         if (!at) {
           item.style.setProperty("--near", "0");
           item.style.setProperty("--lean", "0deg");
@@ -488,7 +528,6 @@ function useNotice(ref: React.RefObject<HTMLDivElement | null>) {
           item.style.setProperty("--ty", "0px");
           continue;
         }
-        const r = item.getBoundingClientRect();
         // how far the pointer is from its box, nothing once inside it
         const dx = Math.max(r.left - at.x, 0, at.x - r.right);
         const dy = Math.max(r.top - at.y, 0, at.y - r.bottom);
@@ -496,10 +535,8 @@ function useNotice(ref: React.RefObject<HTMLDivElement | null>) {
         const near = Math.max(0, 1 - d / REACH) ** 2;
         // its icon leans toward the pointer, and drifts a pixel its way;
         // once the pointer's on it, it straightens up for its own hover
-        const icon = item.querySelector(".near-icon") ?? item;
-        const c = icon.getBoundingClientRect();
-        const ix = at.x - (c.left + c.width / 2);
-        const iy = at.y - (c.top + c.height / 2);
+        const ix = at.x - cx;
+        const iy = at.y - cy;
         const len = Math.hypot(ix, iy) || 1;
         const pull = still ? 0 : near * Math.min(1, d / 24);
         item.style.setProperty("--near", near.toFixed(3));
@@ -523,17 +560,23 @@ function useNotice(ref: React.RefObject<HTMLDivElement | null>) {
     // (a mouse only: a thumb has no pointer to be near)
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
+      if (!at) items = null;
       at = { x: e.clientX, y: e.clientY };
       el.dataset.looking = "";
       queue();
     };
     const onLeave = () => {
       at = null;
+      items = null;
       delete el.dataset.looking;
       queue();
     };
     // the words move under a still pointer when the page scrolls
-    const onScroll = () => at && queue();
+    const onScroll = () => {
+      if (!at) return;
+      items = null;
+      queue();
+    };
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerleave", onLeave);
     addEventListener("scroll", onScroll, { passive: true });
@@ -607,6 +650,8 @@ const Puzzle = ({ name, icon }: { name: string; icon: string }) => (
       alt=""
       width={15}
       height={15}
+      loading="lazy"
+      decoding="async"
       className="near-icon near-warm size-[1.05em] translate-y-[0.18em] rounded-[3px] grayscale transition duration-300 group-hover/u:-rotate-6 group-hover/u:scale-110 group-hover/u:grayscale-0"
     />
     {name}
@@ -624,6 +669,8 @@ const United = () => (
       alt=""
       width={15}
       height={15}
+      loading="lazy"
+      decoding="async"
       className="near-icon near-warm size-[1.1em] translate-y-[0.2em] grayscale transition duration-300 group-hover/u:grayscale-0 group-hover/u:animate-[crest-cheer_0.6s_cubic-bezier(0.22,1,0.36,1)]"
     />
     United

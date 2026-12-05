@@ -1083,8 +1083,14 @@ export const SunsetFooter = ({
       // happens around the poster rather than eating into it
       const room = (root.clientWidth - el.getBoundingClientRect().width) / 2;
       const bleed = Math.max(0, Math.min(BLEED, room - 4));
-      W = Math.max(32, Math.floor(((el.clientWidth + bleed * 2) * dpr) / px));
-      H = Math.round(W * ASPECT);
+      const nextW = Math.max(
+        32,
+        Math.floor(((el.clientWidth + bleed * 2) * dpr) / px),
+      );
+      const nextH = Math.round(nextW * ASPECT);
+      if (nextW === W && nextH === H && img) return;
+      W = nextW;
+      H = nextH;
       art.width = W;
       art.height = H;
       img = actx.createImageData(W, H);
@@ -1103,7 +1109,7 @@ export const SunsetFooter = ({
         cv.style.mask = `${m} 0 0 / 100% 100% no-repeat`;
         cv.style.webkitMask = cv.style.mask;
       }
-      land = scene(W, H);
+      land = seen ? scene(W, H) : null;
       key = "";
     };
 
@@ -1207,7 +1213,8 @@ export const SunsetFooter = ({
       return { l, bodies, turning: true };
     };
     const draw = (now: number) => {
-      if (!img || !land) return;
+      if (!img) return;
+      if (!land) land = scene(W, H);
       // ambient things move in whole steps: what's falling and the lake a
       // few times a second, the clouds a pixel every few seconds
       const tick = reduce ? 0 : Math.floor(now / 160);
@@ -1271,10 +1278,13 @@ export const SunsetFooter = ({
     progress();
     p = target;
     reveal = revealTo;
-    const io = new IntersectionObserver(([e]) => {
-      seen = e.isIntersecting;
-      wake();
-    });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        seen = e.isIntersecting;
+        wake();
+      },
+      { rootMargin: "200px 0px" },
+    );
     io.observe(el);
     const ro = new ResizeObserver(() => {
       size();

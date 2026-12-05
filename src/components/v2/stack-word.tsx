@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Dotted, hint } from "./intro-bits";
 import { STACK } from "./stack";
@@ -95,7 +95,7 @@ export const StackWord = ({ children }: { children: React.ReactNode }) => {
             // left to right going out; all at once, quickly, going back in
             const delay = open ? 0.04 + i * 0.03 : 0;
             return (
-              <motion.span
+              <m.span
                 key={t.id}
                 className="absolute block"
                 style={{
@@ -131,7 +131,7 @@ export const StackWord = ({ children }: { children: React.ReactNode }) => {
                 onMouseLeave={() => setNamed(null)}
               >
                 <Tile tech={t} lifted={named === t.id} tilt={to.rotate} />
-              </motion.span>
+              </m.span>
             );
           })}
         </span>
@@ -224,14 +224,14 @@ const FolderBack = ({ open }: { open: boolean }) => (
       d="M1.5 4a1 1 0 0 1 1-1h3.4l1.5 1.5h6.1a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"
     />
     {/* the papers inside; they rise a little as it opens */}
-    <motion.g
+    <m.g
       initial={false}
       animate={{ y: open ? -1.6 : 0 }}
       transition={SPRING}
     >
       <rect x="3.2" y="5.6" width="9.6" height="6" rx="0.5" fill="#fff" />
       <rect x="4" y="6.4" width="8.4" height="6" rx="0.5" fill="#f4f1ea" />
-    </motion.g>
+    </m.g>
   </svg>
 );
 
@@ -240,7 +240,7 @@ const FolderFront = ({ open }: { open: boolean }) => (
     viewBox="0 0 16 16"
     className="pointer-events-none absolute inset-0 z-20 size-[1.1em] overflow-visible"
   >
-    <motion.path
+    <m.path
       className={front}
       d="M1.5 7.2h13V13a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"
       style={{ originX: "50%", originY: "100%", transformBox: "fill-box" }}

@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from "react";
 import Image from "next/image";
 import {
   AnimatePresence,
-  motion,
+  m,
   useAnimate,
   useReducedMotion,
 } from "motion/react";
@@ -163,7 +163,7 @@ const Tv = ({ data }: { data: NonNullable<Football> }) => {
           <Picture channel={channel} data={data} />
           <AnimatePresence>
             {flip > 0 && (
-              <motion.span
+              <m.span
                 key={flip}
                 className="absolute top-1 right-1.5 text-[11px]"
                 initial={{ opacity: 1 }}
@@ -174,14 +174,14 @@ const Tv = ({ data }: { data: NonNullable<Football> }) => {
                 exit={{ opacity: 0, transition: { duration: 0 } }}
               >
                 CH{CHANNELS.indexOf(channel) + 1}
-              </motion.span>
+              </m.span>
             )}
           </AnimatePresence>
         </div>
         {/* static between channels */}
         <AnimatePresence>
           {flip > 0 && !reduce && (
-            <motion.span
+            <m.span
               key={flip}
               aria-hidden
               className="tv-static absolute inset-0"
@@ -551,7 +551,7 @@ const Knob = ({
       strokeWidth="1.4"
       strokeDasharray="0.9 1.1"
     />
-    <motion.g
+    <m.g
       // turns about its own middle (the cap's box is centred on the knob)
       initial={false}
       animate={{ rotate: turn }}
@@ -566,6 +566,6 @@ const Knob = ({
         rx="0.7"
         fill="#1d1c1b"
       />
-    </motion.g>
+    </m.g>
   </g>
 );

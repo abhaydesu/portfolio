@@ -2,13 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import type { Experience } from "@/config/experience";
 import { EDUCATION, INTERNSHIP } from "./data";
 import { ArrowRight, Cap, Pin } from "./icons";
 import { ld } from "./theme";
-import { whenIdle } from "./lazy-part";
 
 // dotted underline = "there's something here". on hover the words take on
 // their own accent (--accent) and a hairline more weight (Satoshi has one
@@ -48,10 +47,9 @@ export const WordIcon = ({ children }: { children: React.ReactNode }) => (
 
 export const PostcardWord = ({ children }: { children: React.ReactNode }) => {
   const [open, setOpen] = useState(false);
-  // the stamp's picture is fetched once the page is idle (or on the first
-  // point), not as part of the first load: it's only seen on hover
+  // the stamp's picture is fetched on the first point (or focus), not on
+  // load: it's only ever seen while hovering the word
   const [stamp, setStamp] = useState(false);
-  useEffect(() => whenIdle(() => setStamp(true)), []);
   const reduceMotion = useReducedMotion();
 
   return (
@@ -83,7 +81,7 @@ export const PostcardWord = ({ children }: { children: React.ReactNode }) => {
         {/* stays mounted, so nothing has to draw on first hover */}
         {/* (no will-change: a layer kept for the motion is painted once, at
           the size it starts from, and blurs as it's scaled up from it) */}
-        <motion.span
+        <m.span
           className="block"
           style={{ transformOrigin: "50% 100%" }}
           initial={false}
@@ -127,7 +125,7 @@ export const PostcardWord = ({ children }: { children: React.ReactNode }) => {
           }
         >
           {stamp && <Postcard />}
-        </motion.span>
+        </m.span>
       </span>
     </span>
   );
@@ -284,7 +282,7 @@ export const InternshipWord = ({
       </button>
       <AnimatePresence onExitComplete={() => setExpanded(false)}>
         {open && (
-          <motion.div
+          <m.div
             role="dialog"
             aria-label={`${experience.position} at ${experience.company}`}
             // (an unseen bridge over the gap, so the pointer can cross the
@@ -327,7 +325,7 @@ export const InternshipWord = ({
                 setExpanded((x) => !x);
               }}
             />
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </span>
@@ -365,7 +363,7 @@ const InternshipCard = ({
       {/* height opens first, then the points settle in one after another */}
       <AnimatePresence initial={false}>
         {expanded && (
-          <motion.div
+          <m.div
             key="more"
             className="overflow-hidden"
             initial={{ height: 0, opacity: 0 }}
@@ -388,7 +386,7 @@ const InternshipCard = ({
           >
             <ol className="flex flex-col gap-3.5 pt-4">
               {INTERNSHIP.highlights.map((h, i) => (
-                <motion.li
+                <m.li
                   key={h.title}
                   className="grid grid-cols-[1.5rem_1fr]"
                   initial={{ opacity: 0, y: 6 }}
@@ -402,13 +400,13 @@ const InternshipCard = ({
                     <p className="text-neutral-900">{h.title}</p>
                     <p>{h.body}</p>
                   </div>
-                </motion.li>
+                </m.li>
               ))}
             </ol>
             <div className="mt-4 border-t border-neutral-100 pt-3 text-neutral-400">
               {e.technologies.map((t) => t.name.toLowerCase()).join(" · ")}
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -519,7 +517,7 @@ export const EducationWord = ({ children }: { children: React.ReactNode }) => {
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div
+          <m.div
             role="dialog"
             aria-label="Education"
             className={cn(
@@ -549,7 +547,7 @@ export const EducationWord = ({ children }: { children: React.ReactNode }) => {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           >
             <Timeline still={!!reduceMotion} />
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </span>
@@ -618,39 +616,39 @@ const Timeline = ({ still }: { still: boolean }) => {
         {/* above: the exams' years, and today (college's own years are in
           the head, and would only crowd the exams' here) */}
         {STOPS.map((s) => (
-          <motion.span
+          <m.span
             key={s.year}
             className="absolute top-0 -translate-x-1/2 text-neutral-400 tabular-nums"
             style={{ left: `${s.at * 100}%` }}
             {...draw(0.12 + s.at * 0.35)}
           >
             {s.year}
-          </motion.span>
+          </m.span>
         ))}
-        <motion.span
+        <m.span
           className="absolute top-0 -translate-x-1/2 text-(--accent)"
           style={{ left: `${now * 100}%` }}
           {...draw(0.85)}
         >
           now
-        </motion.span>
+        </m.span>
 
         {/* the line, drawing itself in */}
-        <motion.span
+        <m.span
           className="absolute top-[1.55rem] right-0 left-0 block h-px origin-left bg-neutral-200"
           initial={still ? false : { scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ duration: 0.6, ease }}
         />
         {/* college: the stretch of it, and how much has gone */}
-        <motion.span
+        <m.span
           className="absolute top-[calc(1.55rem-1px)] block h-[3px] origin-left rounded-full bg-neutral-200"
           style={{ left: `${from * 100}%`, width: `${(to - from) * 100}%` }}
           initial={still ? false : { scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ delay: 0.25, duration: 0.5, ease }}
         />
-        <motion.span
+        <m.span
           className="absolute top-[calc(1.55rem-1px)] block h-[3px] origin-left rounded-full bg-(--accent)"
           style={{ left: `${from * 100}%`, width: `${(now - from) * 100}%` }}
           initial={still ? false : { scaleX: 0 }}
@@ -658,7 +656,7 @@ const Timeline = ({ still }: { still: boolean }) => {
           transition={{ delay: 0.35, duration: 0.6, ease }}
         />
         {/* today */}
-        <motion.span
+        <m.span
           className="absolute top-[1.55rem] block size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--accent) shadow-[0_0_0_3px_var(--color-white)]"
           style={{ left: `${now * 100}%` }}
           {...draw(0.8)}
@@ -666,7 +664,7 @@ const Timeline = ({ still }: { still: boolean }) => {
 
         {/* the board exams */}
         {STOPS.map((s) => (
-          <motion.span
+          <m.span
             key={s.label}
             className="absolute top-[1.55rem] block size-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-neutral-800 shadow-[0_0_0_3px_var(--color-white)]"
             style={{ left: `${s.at * 100}%` }}
@@ -676,7 +674,7 @@ const Timeline = ({ still }: { still: boolean }) => {
 
         {/* and beneath, what each was */}
         {STOPS.map((s) => (
-          <motion.span
+          <m.span
             key={s.label}
             className="absolute top-[2.4rem] flex -translate-x-1/2 flex-col items-center leading-snug whitespace-nowrap"
             style={{ left: `${s.at * 100}%` }}
@@ -684,16 +682,16 @@ const Timeline = ({ still }: { still: boolean }) => {
           >
             <span className="text-neutral-900">{s.label}</span>
             <span>{s.detail}</span>
-          </motion.span>
+          </m.span>
         ))}
-        <motion.span
+        <m.span
           className="absolute top-[2.4rem] flex -translate-x-1/2 flex-col items-center leading-snug whitespace-nowrap"
           style={{ left: `${mid * 100}%` }}
           {...draw(0.5)}
         >
           <span className="text-neutral-900">college</span>
           <span>{COLLEGE.detail.split(" · ")[1].toLowerCase()}</span>
-        </motion.span>
+        </m.span>
       </div>
     </div>
   );

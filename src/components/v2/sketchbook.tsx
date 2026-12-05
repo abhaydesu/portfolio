@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import {
-  motion,
+  m,
   useMotionValue,
   useReducedMotion,
   useTransform,
@@ -130,7 +130,7 @@ const Page = ({
   const ink = useTransform(angle, [50, 88], [1, 0]);
 
   return (
-    <motion.button
+    <m.button
       type="button"
       onClick={onTurn}
       disabled={!top}
@@ -177,7 +177,7 @@ const Page = ({
     >
       {/* the sketch, drawn on the page: its own paper multiplies into this
         one, so only the pencil and ink show */}
-      <motion.span
+      <m.span
         className="absolute inset-[6%] block"
         style={{ opacity: ink }}
       >
@@ -188,8 +188,8 @@ const Page = ({
           sizes={sizes}
           className="object-contain mix-blend-multiply"
         />
-      </motion.span>
-    </motion.button>
+      </m.span>
+    </m.button>
   );
 };
 
@@ -229,7 +229,7 @@ const Binding = () => (
 // a pencil lying on the desk beside the book; it rolls a little when
 // pointed at
 const Pencil = () => (
-  <motion.svg
+  <m.svg
     aria-hidden
     viewBox="0 0 160 14"
     className="absolute top-[46%] left-[58%] w-[62%] drop-shadow-[0_2px_1.5px_rgb(60_40_20/0.3)]"
@@ -251,7 +251,7 @@ const Pencil = () => (
       fill="#3f5a48"
     />
     <path d="M151 5.6 L159 7 L151 8.4 Z" fill="#3b3b3a" />
-  </motion.svg>
+  </m.svg>
 );
 
 // a few crumbs of eraser by the pencil's end

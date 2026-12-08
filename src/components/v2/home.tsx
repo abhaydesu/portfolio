@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { experiences } from "@/config/experience";
 import { HOBBIES, LINKS, type HobbyId } from "./data";
@@ -52,7 +53,7 @@ import {
 import { WorkSection } from "./work-gallery";
 import { whenIdle } from "./lazy-part";
 import { HaikyuWord } from "./haikyu-spike";
-import { AvatarDock } from "./avatar-dock";
+import { Nav } from "./nav";
 import { SunsetFooter } from "./sunset";
 import { ld } from "./theme";
 
@@ -128,6 +129,7 @@ export const Home = ({
       <ClickFeedback />
       <Cursors />
       <Warm />
+      <Nav />
       <main className="min-h-screen bg-(--paper) px-7 py-24 text-neutral-800 sm:px-8 md:py-32">
         {/* on its way in, each part fades up in turn, in the order it's
           read (v2-enter in globals.css, --enter its place in line) */}
@@ -306,13 +308,31 @@ const InPage = ({
 
 /* ---------- intro ---------- */
 
+// the picture, in its mat: a margin of the page and a grey line round it
+const Avatar = () => (
+  <div
+    data-intro="media"
+    className="relative size-14 shrink-0 overflow-hidden rounded-md shadow-[0_0_0_4px_var(--paper),0_0_0_5.25px_var(--color-neutral-300)]"
+  >
+    <Image
+      src="/about/avatar-2.jpeg"
+      alt="Abhay Singh"
+      fill
+      priority
+      sizes="56px"
+      quality={90}
+      className="object-cover"
+    />
+  </div>
+);
+
 // (on the narrowest phones there isn't room for the name and the time side
 // by side, so the time drops under the name rather than squeezing it onto
 // two lines)
 const Intro = ({ weather }: { weather: Weather }) => (
   <header className="v2-enter grid grid-cols-[auto_1fr_auto] items-center gap-x-4 max-[390px]:grid-cols-[auto_1fr] max-[390px]:gap-y-1.5">
     <div className="max-[390px]:row-span-2">
-      <AvatarDock />
+      <Avatar />
     </div>
     <div className="min-w-0 max-[390px]:self-end">
       <h1

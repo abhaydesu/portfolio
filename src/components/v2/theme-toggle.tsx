@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils";
 import { flick } from "./feedback";
 
 /*
- * Day and night, in its bubble on the picture's corner (avatar-dock.tsx).
- * It shows the theme it takes you to (a crescent by day, a sun at night) and turns it over on a click, with
- * the snap of a wall switch: the new one spreads out from the switch across
- * the page, where the browser can. The icon is picked by the .dark class
- * alone, so the server's render always matches.
+ * Day and night, in a drop of its own beside the navbar (nav.tsx). It shows
+ * the theme it takes you to (a crescent by day, a sun at night) and turns it
+ * over on a click, with the snap of a wall switch: the new one spreads out
+ * from the switch across the page, where the browser can. The icon is picked
+ * by the .dark class alone, so the server's render always matches.
  */
 export const ThemeToggle = ({ className }: { className?: string }) => {
   const { resolvedTheme, setTheme } = useTheme();

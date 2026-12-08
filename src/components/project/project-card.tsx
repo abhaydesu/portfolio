@@ -65,7 +65,7 @@ export function ProjectCard({ project, idx = 0 }: ProjectCardProps) {
               alt={project.title}
               fill
               sizes="(max-width: 768px) 90vw, (max-width: 1200px) 45vw, 300px"
-              priority={idx === 0}
+              preload={idx === 0}
               className="rounded-xl object-cover md:px-1 md:pt-1 md:grayscale-30 md:group-hover:grayscale-0 opacity-100 dark:opacity-0 transition-[opacity,filter] duration-500 ease-in-out"
             />
             <Image
@@ -84,7 +84,7 @@ export function ProjectCard({ project, idx = 0 }: ProjectCardProps) {
             height={150}
             width={300}
             sizes="(max-width: 768px) 90vw, (max-width: 1200px) 45vw, 300px"
-            priority={idx === 0}
+            preload={idx === 0}
             className="w-full md:w-60 h-40 md:h-34 rounded-xl object-cover mx-auto md:px-1 md:pt-1 mb-5 md:grayscale-30 md:group-hover:grayscale-0 transition-all duration-300"
           />
         )}

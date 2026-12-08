@@ -395,7 +395,7 @@ const Shot = ({ project: p, sizes }: { project: Project; sizes: string }) => {
         src={p.src}
         alt={title(p)}
         fill
-        priority={first}
+        preload={first}
         fetchPriority={first ? "high" : undefined}
         loading={p === FEATURED[1] ? "eager" : undefined}
         sizes={sizes}

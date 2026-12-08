@@ -318,7 +318,7 @@ const Avatar = () => (
       src="/about/avatar-2.jpeg"
       alt="Abhay Singh"
       fill
-      priority
+      preload
       sizes="56px"
       quality={90}
       className="object-cover"

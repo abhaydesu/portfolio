@@ -467,7 +467,7 @@ export const Nav = () => {
             width="140%"
             height="300%"
           >
-            <feGaussianBlur stdDeviation="7" />
+            <feGaussianBlur stdDeviation="2.5" />
           </filter>
           <mask
             id={`${id}-out`}
@@ -486,7 +486,7 @@ export const Nav = () => {
             ref={path(1)}
             className="liquid-shadow"
             filter={`url(#${id}-soft)`}
-            transform="translate(0 6)"
+            transform="translate(0 2)"
           />
         </g>
       </svg>

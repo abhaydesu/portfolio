@@ -759,7 +759,7 @@ html {
     color-mix(in srgb, var(--paper) 58%, transparent);
 }
 .liquid-shadow {
-  fill: rgb(30 30 34 / 0.11);
+  fill: rgb(30 30 34 / 0.09);
 }
 .liquid-line {
   stroke: rgb(30 25 18 / 0.13);
@@ -784,7 +784,7 @@ html {
     color-mix(in srgb, #24221e 62%, transparent);
 }
 .dark .v2 .liquid-shadow {
-  fill: rgb(0 0 0 / 0.6);
+  fill: rgb(0 0 0 / 0.4);
 }
 .dark .v2 .liquid-line {
   stroke: rgb(255 255 255 / 0.1);

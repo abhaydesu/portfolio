@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { m, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Dotted, hint } from "./intro-bits";
+import { whenIdle } from "./lazy-part";
 import { STACK } from "./stack";
 import { ld } from "./theme";
 
@@ -13,6 +14,10 @@ import { ld } from "./theme";
  * I work with comes up out of it, a tile at a time, fanning out in an arc
  * above. Pointing at a tile lifts it and names it. Closing tucks them all
  * back in.
+ *
+ * The tiles aren't part of the page as it arrives: their logos are fetched
+ * once it's idle (or on the way to the words, if that's sooner), and they're
+ * put in the folder then, ready to come out.
  */
 
 const ACCENT = ld("#a8741a", "#e0aa4a");
@@ -45,8 +50,15 @@ export const StackWord = ({ children }: { children: React.ReactNode }) => {
   const [shift, setShift] = useState(0);
   const folder = useRef<HTMLSpanElement>(null);
   const reduce = useReducedMotion();
+  const [logos, setLogos] = useState<Record<string, string> | null>(null);
+  const fetchLogos = () =>
+    void import("./stack-logos").then((l) => setLogos(l.LOGOS));
+  useEffect(() => whenIdle(fetchLogos), []);
+
+  const tucked = { x: -shift, y: 2, rotate: 0, scale: 0.3, opacity: 0 };
 
   const show = (on: boolean) => {
+    if (on && !logos) fetchLogos();
     if (on && folder.current) {
       const r = folder.current.getBoundingClientRect();
       const cx = r.left + r.width / 2;
@@ -90,50 +102,57 @@ export const StackWord = ({ children }: { children: React.ReactNode }) => {
           )}
           style={{ translate: `${shift}px 0` }}
         >
-          {STACK.map((t, i) => {
-            const to = fan(i);
-            // left to right going out; all at once, quickly, going back in
-            const delay = open ? 0.04 + i * 0.03 : 0;
-            return (
-              <m.span
-                key={t.id}
-                className="absolute block"
-                style={{
-                  width: TILE,
-                  height: TILE,
-                  left: -TILE / 2,
-                  top: -TILE / 2,
-                }}
-                initial={false}
-                animate={
-                  open
-                    ? { ...to, scale: 1, opacity: 1 }
-                    : reduce
-                      ? { ...to, scale: 1, opacity: 0 }
-                      : { x: -shift, y: 2, rotate: 0, scale: 0.3, opacity: 0 }
-                }
-                transition={
-                  reduce
-                    ? { duration: 0.15 }
-                    : open
-                      ? {
-                          ...SPRING,
-                          delay,
-                          opacity: { duration: 0.12, delay },
-                        }
-                      : {
-                          duration: 0.22,
-                          ease: [0.4, 0, 0.6, 1],
-                          opacity: { duration: 0.12, delay: 0.1 },
-                        }
-                }
-                onMouseEnter={() => setNamed(t.id)}
-                onMouseLeave={() => setNamed(null)}
-              >
-                <Tile tech={t} lifted={named === t.id} tilt={to.rotate} />
-              </m.span>
-            );
-          })}
+          {logos &&
+            STACK.map((t, i) => {
+              const to = fan(i);
+              // left to right going out; all at once, quickly, going back in
+              const delay = open ? 0.04 + i * 0.03 : 0;
+              return (
+                <m.span
+                  key={t.id}
+                  className="absolute block"
+                  style={{
+                    width: TILE,
+                    height: TILE,
+                    left: -TILE / 2,
+                    top: -TILE / 2,
+                  }}
+                  // (in the folder, so if it's already open they come out of it)
+                  initial={reduce ? false : tucked}
+                  animate={
+                    open
+                      ? { ...to, scale: 1, opacity: 1 }
+                      : reduce
+                        ? { ...to, scale: 1, opacity: 0 }
+                        : tucked
+                  }
+                  transition={
+                    reduce
+                      ? { duration: 0.15 }
+                      : open
+                        ? {
+                            ...SPRING,
+                            delay,
+                            opacity: { duration: 0.12, delay },
+                          }
+                        : {
+                            duration: 0.22,
+                            ease: [0.4, 0, 0.6, 1],
+                            opacity: { duration: 0.12, delay: 0.1 },
+                          }
+                  }
+                  onMouseEnter={() => setNamed(t.id)}
+                  onMouseLeave={() => setNamed(null)}
+                >
+                  <Tile
+                    tech={t}
+                    logo={logos[t.id]}
+                    lifted={named === t.id}
+                    tilt={to.rotate}
+                  />
+                </m.span>
+              );
+            })}
         </span>
 
         <FolderFront open={open} />
@@ -160,10 +179,12 @@ const logoFill = (c: string) =>
     : ld(c, `color-mix(in srgb, ${c} 78%, #fff)`);
 const Tile = ({
   tech,
+  logo,
   lifted,
   tilt,
 }: {
   tech: (typeof STACK)[number];
+  logo: string;
   lifted: boolean;
   tilt: number;
 }) => (
@@ -195,7 +216,7 @@ const Tile = ({
       {tech.id === "javascript" && (
         <rect x="0.5" y="0.5" width="23" height="23" fill="#323330" />
       )}
-      <path d={tech.path} />
+      <path d={logo} />
     </svg>
     <span
       style={{ rotate: `${-tilt}deg` }}
@@ -224,11 +245,7 @@ const FolderBack = ({ open }: { open: boolean }) => (
       d="M1.5 4a1 1 0 0 1 1-1h3.4l1.5 1.5h6.1a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"
     />
     {/* the papers inside; they rise a little as it opens */}
-    <m.g
-      initial={false}
-      animate={{ y: open ? -1.6 : 0 }}
-      transition={SPRING}
-    >
+    <m.g initial={false} animate={{ y: open ? -1.6 : 0 }} transition={SPRING}>
       <rect x="3.2" y="5.6" width="9.6" height="6" rx="0.5" fill="#fff" />
       <rect x="4" y="6.4" width="8.4" height="6" rx="0.5" fill="#f4f1ea" />
     </m.g>

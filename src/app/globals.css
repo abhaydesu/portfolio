@@ -27,6 +27,29 @@
   font-display: swap;
 }
 
+/* what stands in till they're here: the system's Arial, set to take up the
+   same room, so nothing on the page moves when they arrive (the figures come
+   from the files' own measurements, as next/font's do, with the regular's
+   width then set by the bio and about text, so they wrap the same) */
+@font-face {
+  font-family: "Satoshi Fallback";
+  src: local("Arial");
+  font-weight: 400 500;
+  ascent-override: 102.85%;
+  descent-override: 24.44%;
+  line-gap-override: 10.18%;
+  size-adjust: 98.2%;
+}
+@font-face {
+  font-family: "Satoshi Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 700;
+  ascent-override: 103.72%;
+  descent-override: 24.65%;
+  line-gap-override: 10.27%;
+  size-adjust: 97.38%;
+}
+
 /* dark: a .dark class on <html>, set by next-themes */
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -59,7 +82,7 @@
 }
 
 body {
-  font-family: "Satoshi", sans-serif;
+  font-family: "Satoshi", "Satoshi Fallback", sans-serif;
 }
 
 /* v2: the page's colours. the .v2 wrapper (components/v2/home.tsx) takes a
@@ -96,13 +119,37 @@ body {
   color: #11100e;
 }
 
-/* switching themes: the new one spreads out from the switch over the old
-   (components/v2/theme-toggle.tsx), rather than crossfading, which would pass
-   through a flat grey where dark text on light meets light text on dark */
+/* switching themes (components/v2/theme-toggle.tsx): the light changes the way
+   it does outside, from the sky down. the new one comes down over the old
+   behind an edge as deep as the window, so there's never a line to see, only
+   the page getting darker, or lighter. the stops are a smoothstep: a straight
+   ramp shows a faint band at each end. three windows tall, it's one of all
+   new, one of the edge and one of all old, slid past from the last to the
+   first, at a nearly even pace: the edge does the easing */
 .theme-flip::view-transition-old(root),
 .theme-flip::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+.theme-flip::view-transition-new(root) {
+  mask: linear-gradient(
+      #000 33.33%,
+      rgb(0 0 0 / 0.957) 37.5%,
+      rgb(0 0 0 / 0.844) 41.67%,
+      rgb(0 0 0 / 0.684) 45.83%,
+      rgb(0 0 0 / 0.5) 50%,
+      rgb(0 0 0 / 0.316) 54.17%,
+      rgb(0 0 0 / 0.156) 58.33%,
+      rgb(0 0 0 / 0.043) 62.5%,
+      transparent 66.67%
+    )
+    0 0 / 100% 300% no-repeat;
+  animation: theme-fall 0.9s cubic-bezier(0.3, 0.3, 0.6, 0.9) both;
+}
+@keyframes theme-fall {
+  from {
+    mask-position: 0 100%;
+  }
 }
 /* and everything takes its new colours at once, under it, rather than
    easing over from the old ones as it's uncovered */

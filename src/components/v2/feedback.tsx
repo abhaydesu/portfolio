@@ -22,15 +22,26 @@ import { useEffect } from "react";
 /* ---------- sound ---------- */
 
 let ctx: AudioContext | null = null;
-const audio = () => {
+const start = () => {
   const AC =
     window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext })
       .webkitAudioContext;
   if (!AC) return null;
-  ctx ??= new AC();
-  if (ctx.state === "suspended") void ctx.resume();
-  return ctx;
+  return (ctx ??= new AC());
+};
+// plays something. the very first time there's the browser's audio to start,
+// which takes long enough to hold up what was pressed, so that first sound
+// comes just after the press has been shown, not before
+const audio = (play: (ac: AudioContext) => void) => {
+  const go = () => {
+    const ac = start();
+    if (!ac) return;
+    if (ac.state === "suspended") void ac.resume();
+    play(ac);
+  };
+  if (ctx) go();
+  else requestAnimationFrame(() => setTimeout(go));
 };
 
 // a pitch sweep with a click-free envelope: up in ~4ms, then an exponential fall
@@ -67,9 +78,9 @@ function chirp(
 
 // the one sound: a soft downward tick
 function tick() {
-  const ac = audio();
-  if (ac)
-    chirp(ac, { from: 520, to: 340, type: "sine", gain: 0.1, duration: 0.052 });
+  audio((ac) =>
+    chirp(ac, { from: 520, to: 340, type: "sine", gain: 0.1, duration: 0.052 }),
+  );
 }
 
 /*
@@ -106,10 +117,9 @@ function snap(
 }
 
 export function flick(up: boolean) {
-  const ac = audio();
-  if (!ac) return;
-  const t = ac.currentTime + 0.005;
-  snap(ac, t, 3200 * (up ? 1 : 0.84), 0.4, 0.016);
+  audio((ac) =>
+    snap(ac, ac.currentTime + 0.005, 3200 * (up ? 1 : 0.84), 0.4, 0.016),
+  );
 }
 
 /*
@@ -117,17 +127,17 @@ export function flick(up: boolean) {
  * jump, and a sharp slap with a low knock under it when he hits the ball
  */
 export function boom() {
-  const ac = audio();
-  if (!ac) return;
-  chirp(ac, { from: 120, to: 42, type: "sine", gain: 0.24, duration: 0.2 });
-  snap(ac, ac.currentTime + 0.005, 320, 0.3, 0.08);
+  audio((ac) => {
+    chirp(ac, { from: 120, to: 42, type: "sine", gain: 0.24, duration: 0.2 });
+    snap(ac, ac.currentTime + 0.005, 320, 0.3, 0.08);
+  });
 }
 
 export function thwack() {
-  const ac = audio();
-  if (!ac) return;
-  snap(ac, ac.currentTime + 0.005, 2400, 0.45, 0.035);
-  chirp(ac, { from: 260, to: 90, type: "sine", gain: 0.16, duration: 0.09 });
+  audio((ac) => {
+    snap(ac, ac.currentTime + 0.005, 2400, 0.45, 0.035);
+    chirp(ac, { from: 260, to: 90, type: "sine", gain: 0.16, duration: 0.09 });
+  });
 }
 
 // the switch makes its own sound (flick), so it's left out here
@@ -138,12 +148,11 @@ const ticks = (target: Element) =>
 
 /* ---------- sparks ---------- */
 
-type Burst = { x: number; y: number; t: number; color: string; turn: number };
-
 const RAYS = 7;
 const REACH = 16; // px the rays travel
 const LENGTH = 7; // px each ray starts at, shrinking to nothing
 const LIFE = 340; // ms
+const BOX = 64; // px, the little canvas a burst is drawn in: all of it, and some
 const easeOut = (t: number) => t * (2 - t);
 
 function sparkColor(target: Element) {
@@ -159,51 +168,53 @@ function sparkColor(target: Element) {
 
 export const ClickFeedback = () => {
   useEffect(() => {
-    // sparks: one canvas over the page, drawn only while bursts are alive
-    const canvas = document.createElement("canvas");
-    canvas.setAttribute("aria-hidden", "true");
-    canvas.style.cssText =
-      "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999";
-    document.body.append(canvas);
-    const g = canvas.getContext("2d")!;
-    const size = () => {
+    // sparks: each burst has a little canvas of its own, there only while
+    // it's alive, so at rest there's nothing laid over the page
+    const alive = new Set<() => void>();
+    const burst = (x: number, y: number, color: string) => {
+      const canvas = document.createElement("canvas");
+      const left = Math.round(x) - BOX / 2;
+      const top = Math.round(y) - BOX / 2;
+      canvas.setAttribute("aria-hidden", "true");
+      canvas.style.cssText = `position:fixed;left:${left}px;top:${top}px;width:${BOX}px;height:${BOX}px;pointer-events:none;z-index:9999`;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(innerWidth * dpr);
-      canvas.height = Math.round(innerHeight * dpr);
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    size();
+      canvas.width = canvas.height = Math.round(BOX * dpr);
+      const g = canvas.getContext("2d")!;
+      g.scale(dpr, dpr);
+      g.translate(x - left, y - top);
+      g.strokeStyle = color;
+      g.lineWidth = 1.35;
+      g.lineCap = "round";
+      document.body.append(canvas);
 
-    const bursts: Burst[] = [];
-    let raf = 0;
-    const frame = (now: number) => {
-      g.clearRect(0, 0, innerWidth, innerHeight);
-      for (let i = bursts.length - 1; i >= 0; i--) {
-        const b = bursts[i];
-        const p = (now - b.t) / LIFE;
-        if (p >= 1) {
-          bursts.splice(i, 1);
-          continue;
-        }
+      // a random twist per burst, so no two look stamped
+      const turn = Math.random() * Math.PI;
+      const t0 = performance.now();
+      let raf = 0;
+      const end = () => {
+        cancelAnimationFrame(raf);
+        canvas.remove();
+        alive.delete(end);
+      };
+      const frame = (now: number) => {
+        const p = Math.max(0, (now - t0) / LIFE);
+        if (p >= 1) return end();
         const e = easeOut(p);
         const r = 4 + e * REACH;
         const len = LENGTH * (1 - e);
+        g.clearRect(-BOX, -BOX, BOX * 2, BOX * 2);
         g.globalAlpha = 1 - e;
-        g.strokeStyle = b.color;
-        g.lineWidth = 1.35;
-        g.lineCap = "round";
         g.beginPath();
         for (let k = 0; k < RAYS; k++) {
-          const a = b.turn + (Math.PI * 2 * k) / RAYS;
-          g.moveTo(b.x + r * Math.cos(a), b.y + r * Math.sin(a));
-          g.lineTo(
-            b.x + (r + len) * Math.cos(a),
-            b.y + (r + len) * Math.sin(a),
-          );
+          const a = turn + (Math.PI * 2 * k) / RAYS;
+          g.moveTo(r * Math.cos(a), r * Math.sin(a));
+          g.lineTo((r + len) * Math.cos(a), (r + len) * Math.sin(a));
         }
         g.stroke();
-      }
-      raf = bursts.length ? requestAnimationFrame(frame) : 0;
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+      alive.add(end);
     };
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -216,17 +227,8 @@ export const ClickFeedback = () => {
       if (
         !reduced.matches &&
         !target.closest("[disabled], [aria-disabled='true']")
-      ) {
-        // a random twist per burst, so no two look stamped
-        bursts.push({
-          x: e.clientX,
-          y: e.clientY,
-          t: performance.now(),
-          color: sparkColor(target),
-          turn: Math.random() * Math.PI,
-        });
-        raf ||= requestAnimationFrame(frame);
-      }
+      )
+        burst(e.clientX, e.clientY, sparkColor(target));
 
       const now = performance.now();
       if (ticks(target) && now - lastSound > 25) {
@@ -252,13 +254,10 @@ export const ClickFeedback = () => {
       capture: true,
     });
     window.addEventListener("keydown", onKey, true);
-    window.addEventListener("resize", size);
     return () => {
       window.removeEventListener("pointerdown", onDown, true);
       window.removeEventListener("keydown", onKey, true);
-      window.removeEventListener("resize", size);
-      cancelAnimationFrame(raf);
-      canvas.remove();
+      alive.forEach((end) => end());
     };
   }, []);
 

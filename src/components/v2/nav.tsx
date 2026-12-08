@@ -11,10 +11,13 @@ import { ThemeToggle } from "./theme-toggle";
  *
  * Read on down and it draws itself in: the pill closes round the name of the
  * part you're in and takes the drop in with it, till it's one small bead.
- * Scroll back up, point at it, tab into it or tap it and it pours back out,
- * the drop last, still held by a neck. Point at the drop and it pulls away
- * till that snaps; leave it and they run together again. After Raphael Salaja's
- * liquid glass menu, by way of interract's.
+ * Scroll back up, rest on its name, tab into it or tap it and it pours back
+ * out, the drop last, still held by a neck. Point at the drop and it pulls
+ * away till that snaps; leave it and they run together again. After Raphael
+ * Salaja's liquid glass menu, by way of interract's.
+ *
+ * Opening moves the switch, so going for the switch never opens it: closed,
+ * it stays closed while you're on that, or only passing over the name to it.
  *
  * Behind the names a softer drop marks where you are. It runs to whichever
  * you point at, pulling its tail after it, and back when you leave.
@@ -39,6 +42,7 @@ const LEAN = 6; // how far the drop's pulled out by pointing at it
 const SNAP = 1.05; // how far out it can be before its neck gives
 const BLEED = 10; // the glass's box reaches this far past the pill
 const EDGE = 40; // and its drawing this far, for the shadow
+const REST = 90; // ms the pointer's still on the name before it opens
 
 const SLICE = 1 / 240;
 type Spring = { x: number; v: number; to: number };
@@ -124,12 +128,16 @@ export const Nav = () => {
     let hover = false;
     let focus = false;
     let born = false;
+    // on the switch
+    let over = false;
 
     let raf = 0;
     let last = 0;
 
     const aim = () => {
-      const open = born && (up || hover || focus) ? 1 : 0;
+      // (scrolling up doesn't take the switch from under the pointer either)
+      const kept = over && !pill.to;
+      const open = born && ((up && !kept) || hover || focus) ? 1 : 0;
       pill.to = drop.to = open;
       el.dataset.open = open ? "" : "no";
       held.forEach((h, i) => (h.to = i === here ? 1 : 0));
@@ -253,7 +261,9 @@ export const Nav = () => {
     };
     const go = () => {
       aim();
-      if (!width) return;
+      // (every scroll comes through here, and mostly it's where it should be)
+      const moving = (s: Spring) => s.x !== s.to || s.v !== 0;
+      if (!width || !(springs.some(moving) || runs.some(moving))) return;
       if (reduce.matches) {
         for (const s of [...springs, ...runs]) {
           s.x = s.to;
@@ -337,10 +347,18 @@ export const Nav = () => {
     const OWN = ["wheel", "touchmove", "keydown", "pointerdown"];
     for (const n of OWN) addEventListener(n, onOwn, { passive: true });
 
-    const onEnter = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      hover = true;
-      go();
+    // open, or caught on its way in, pointing at it keeps it open. closed, it
+    // waits for the pointer to come to rest, and not on the switch
+    let rest: ReturnType<typeof setTimeout> | undefined;
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || hover) return;
+      clearTimeout(rest);
+      const open = () => {
+        hover = true;
+        go();
+      };
+      if (pill.to || drop.x > 0.1) open();
+      else if (!bud.contains(e.target as Node)) rest = setTimeout(open, REST);
     };
     // day turning to night takes the pointer off everything till it's done,
     // which isn't leaving: look again after
@@ -353,19 +371,25 @@ export const Nav = () => {
         after = setTimeout(look, 150);
         return;
       }
-      hover = el.matches(":hover");
-      if (!hover) pointed = null;
-      lean.to = hover && bud.matches(":hover") ? LEAN : 0;
+      // (still on it isn't a reason to open, if it wasn't)
+      if (!el.matches(":hover")) {
+        hover = false;
+        pointed = null;
+      }
+      over = bud.matches(":hover");
+      lean.to = over ? LEAN : 0;
       go();
     };
     const onDrop = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       if (flipping()) return look();
-      lean.to = e.type === "pointerenter" ? LEAN : 0;
+      over = e.type === "pointerenter";
+      lean.to = over ? LEAN : 0;
       go();
     };
-    const onLeave = () => {
-      if (flipping()) return look();
+    const onLeave = (e: PointerEvent) => {
+      clearTimeout(rest);
+      if (e.pointerType === "mouse" && flipping()) return look();
       hover = false;
       pointed = null;
       go();
@@ -381,7 +405,7 @@ export const Nav = () => {
     };
     bud.addEventListener("pointerenter", onDrop);
     bud.addEventListener("pointerleave", onDrop);
-    el.addEventListener("pointerenter", onEnter);
+    el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerleave", onLeave);
     el.addEventListener("focusin", onFocus);
     el.addEventListener("focusout", onBlur);
@@ -416,9 +440,10 @@ export const Nav = () => {
       removeEventListener("resize", onScroll);
       for (const n of OWN) removeEventListener(n, onOwn);
       clearTimeout(after);
+      clearTimeout(rest);
       bud.removeEventListener("pointerenter", onDrop);
       bud.removeEventListener("pointerleave", onDrop);
-      el.removeEventListener("pointerenter", onEnter);
+      el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("focusin", onFocus);
       el.removeEventListener("focusout", onBlur);

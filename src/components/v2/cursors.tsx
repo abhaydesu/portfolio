@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { whenIdle } from "./lazy-part";
 
 /*
  * The site's own cursors: still the system's (it draws them, so they never
@@ -12,6 +13,8 @@ import { useEffect } from "react";
  * sunset, his pug) they're pixels: an arrow, and a hand over whatever can
  * be poked.
  *
+ * They wait till the page is idle (drawing them all is the most work
+ * anything here does as it arrives, and the system's do till then).
  * Each is drawn once into a small picture at one and two device pixels to
  * the css pixel, and the rules that use them written into the page's base
  * styles, so anything that sets a cursor of its own (a photo you can drag)
@@ -220,6 +223,8 @@ export const Cursors = () => {
     style.dataset.cursors = "";
     document.head.append(style);
     let frame = 0;
+    // which themes are written up: to begin with only the one it's in
+    let themes = [document.documentElement.classList.contains("dark")];
 
     const write = () => {
       frame = 0;
@@ -248,7 +253,7 @@ export const Cursors = () => {
         // with a class of their own; the hand takes over from it
         rule(".v2 .cursor-pointer", hand_(INK)),
       ];
-      for (const night of [false, true]) {
+      for (const night of themes) {
         const t = night ? ":where(html.dark)" : ":where(html:not(.dark))";
         const [fill, edge] = night ? [PAPER, INK] : [INK, PAPER];
         const arrow_ = cursor(
@@ -330,14 +335,21 @@ export const Cursors = () => {
       if (!frame) frame = requestAnimationFrame(write);
     };
 
-    write();
-    // (and every picture loaded once the page is idle, the night's too, so
-    // none has to load the moment it's first wanted)
-    const idle =
-      window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1500));
-    idle(() => {
-      for (const [a, b] of drawn.values())
-        for (const src of [a, b]) new Image().src = src;
+    let gone = false;
+    whenIdle(() => {
+      if (gone) return;
+      write();
+      arrivals.observe(document.body, { childList: true, subtree: true });
+      // (and the other theme's the next time it is, so it's never all at
+      // once; then every picture's loaded, so none has to be the moment it's
+      // first wanted)
+      whenIdle(() => {
+        if (gone) return;
+        themes = [false, true];
+        write();
+        for (const [a, b] of drawn.values())
+          for (const src of [a, b]) new Image().src = src;
+      });
     });
     // things coming in that have a colour
     const arrivals = new MutationObserver((records) => {
@@ -353,8 +365,8 @@ export const Cursors = () => {
       )
         later();
     });
-    arrivals.observe(document.body, { childList: true, subtree: true });
     return () => {
+      gone = true;
       arrivals.disconnect();
       cancelAnimationFrame(frame);
       style.remove();

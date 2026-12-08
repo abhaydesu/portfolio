@@ -384,16 +384,20 @@ const Placed = ({
 /* ---------- a project ---------- */
 
 const Shot = ({ project: p, sizes }: { project: Project; sizes: string }) => {
-  // the two always on show are above the fold, so their day pictures load
-  // straight away rather than waiting on lazy-load intersection
-  const eager = FEATURED.includes(p);
+  // the two always on show are at or near the fold, so their day pictures
+  // load straight away rather than waiting on lazy-load intersection. the
+  // first is the biggest thing on a phone's first screen, so it's asked for
+  // ahead of everything else; the second, there below the fold, isn't
+  const first = p === FEATURED[0];
   return (
     <>
       <Image
         src={p.src}
         alt={title(p)}
         fill
-        priority={eager}
+        priority={first}
+        fetchPriority={first ? "high" : undefined}
+        loading={p === FEATURED[1] ? "eager" : undefined}
         sizes={sizes}
         className={cn("object-cover object-top", p.darkSrc && "dark:hidden")}
       />
@@ -458,7 +462,8 @@ const Tile = ({ project: p }: { project: Project }) => {
         <span className="absolute inset-x-[5%] top-[13%] block aspect-[16/9] overflow-hidden rounded-t-md bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.06),0_14px_28px_-14px_rgb(0_0_0/0.3)] transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/f:-translate-y-[3px] group-hover/f:shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_2px_4px_rgb(0_0_0/0.06),0_22px_36px_-16px_rgb(0_0_0/0.35)]">
           <Shot
             project={p}
-            sizes="(min-width: 768px) 16rem, (min-width: 640px) 45vw, 90vw"
+            // (as wide as it's really shown: 90% of its place in the column)
+            sizes="(min-width: 640px) 14rem, 80vw"
           />
         </span>
       </a>

@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     // 90 for the portraits and pixel figures, where 75 goes soft
     qualities: [75, 90],
+    // a resized picture is kept for a month, not the default minute: making
+    // one again costs whoever's next to visit over half a second. (Vercel
+    // keys these on the picture's contents, so one replaced under the same
+    // name still shows at the next deploy)
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       {
         protocol: "https",
@@ -24,6 +29,28 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // what's in public is otherwise checked with the server on every visit.
+      // the fonts never change (a new cut should get a new file name); the
+      // small pictures used as they are might, so they're kept for a day, and
+      // after that shown while a new copy's fetched
+      {
+        source: "/fonts/:file*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/:dir(football|haikyu|puzzles)/:file*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
       {
         source: "/(.*)",
         headers: [

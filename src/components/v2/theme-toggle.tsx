@@ -4,17 +4,19 @@ import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { flick } from "./feedback";
 
+let latest: ViewTransition | undefined;
+
 /*
  * Day and night, in a drop of its own beside the navbar (nav.tsx). It shows
  * the theme it takes you to (a crescent by day, a sun at night) and turns it
- * over on a click, with the snap of a wall switch: the new one spreads out
- * from the switch across the page, where the browser can. The icon is picked
- * by the .dark class alone, so the server's render always matches.
+ * over on a click, with the snap of a wall switch: the light goes, or comes,
+ * softly from the top of the page down, where the browser can. The icon is
+ * picked by the .dark class alone, so the server's render always matches.
  */
 export const ThemeToggle = ({ className }: { className?: string }) => {
   const { resolvedTheme, setTheme } = useTheme();
 
-  const flip = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const flip = () => {
     const next = resolvedTheme === "dark" ? "light" : "dark";
     flick(next === "light");
     const apply = () => {
@@ -30,33 +32,15 @@ export const ThemeToggle = ({ className }: { className?: string }) => {
       matchMedia("(prefers-reduced-motion: reduce)").matches
     )
       return apply();
-    // from the middle of the switch, out to the farthest corner
-    const box = e.currentTarget.getBoundingClientRect();
-    const x = box.left + box.width / 2;
-    const y = box.top + box.height / 2;
-    const reach = Math.hypot(
-      Math.max(x, innerWidth - x),
-      Math.max(y, innerHeight - y),
-    );
+    // how it comes down is all in globals.css, under .theme-flip
     const root = document.documentElement;
     root.classList.add("theme-flip");
     const t = document.startViewTransition(apply);
-    t.ready.then(() =>
-      root.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${reach}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 650,
-          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
-          pseudoElement: "::view-transition-new(root)",
-        },
-      ),
-    );
-    t.finished.finally(() => root.classList.remove("theme-flip"));
+    // (flipped again before it's done, the class is the next one's to take off)
+    latest = t;
+    t.finished.finally(() => {
+      if (latest === t) root.classList.remove("theme-flip");
+    });
   };
 
   return (

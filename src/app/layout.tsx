@@ -102,7 +102,7 @@ export default function RootLayout({
         />
         <JsonLd />
       </head>
-      <body className="antialiased bg-[#f7f7f5] dark:bg-[#080605] [--pattern-fg:var(--color-neutral-950)]/5 dark:[--pattern-fg:var(--color-neutral-100)]/5 transition-colors duration-500 overflow-x-hidden">
+      <body className="antialiased bg-[#f7f7f5] dark:bg-[#080605] transition-colors duration-500 overflow-x-hidden">
         <ThemeProvider
           attribute="class"
           // a first visit always opens by day; a switch to night is

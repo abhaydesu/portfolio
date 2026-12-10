@@ -87,9 +87,6 @@ export const SKETCH_PAGES = [1, 2, 3, 4].map((n) => ({
   src: `/sketches/page-${n}.jpg`,
 }));
 
-// shown in the footer; bump it when the site changes
-export const UPDATED = "october 2026";
-
 // the internship, as the intro tells it: a one-line summary for the card, and
 // the highlights its details window opens onto. dates, logo and stack come
 // from config/experience

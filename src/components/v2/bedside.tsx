@@ -13,7 +13,7 @@ import { hand } from "./fonts";
 
 // the reading panel's shelves. covers in public/books; spine is the colour
 // of the book's spine and ink its lettering, pages sets how thick it stands
-export type Book = {
+type Book = {
   title: string;
   author: string;
   cover: string;

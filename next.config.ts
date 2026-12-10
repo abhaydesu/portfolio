@@ -4,9 +4,6 @@ const nextConfig: NextConfig = {
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   poweredByHeader: false,
   compress: true,
-  experimental: {
-    optimizePackageImports: ["lucide-react"],
-  },
   images: {
     formats: ["image/avif", "image/webp"],
     // 90 for the portraits and pixel figures, where 75 goes soft
@@ -21,11 +18,14 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "a.espncdn.com",
       },
-      {
-        protocol: "https",
-        hostname: "cdn.simpleicons.org",
-      },
     ],
+  },
+  // the old /about and /projects pages are now sections of the home page
+  async redirects() {
+    return [
+      { source: "/about", destination: "/#about", permanent: true },
+      { source: "/projects", destination: "/#work", permanent: true },
+    ];
   },
   async headers() {
     return [

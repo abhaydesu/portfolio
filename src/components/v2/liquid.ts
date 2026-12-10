@@ -11,7 +11,7 @@
  */
 
 // from a to b along the line, with a radius
-export type Capsule = { a: number; b: number; r: number };
+type Capsule = { a: number; b: number; r: number };
 
 const far = (c: Capsule, x: number, y: number) =>
   Math.hypot(Math.max(c.a - x, 0, x - c.b), y) - c.r;

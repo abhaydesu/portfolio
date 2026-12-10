@@ -120,16 +120,6 @@ export function warmCars() {
   }
 }
 
-// warms the cards once the page is idle
-export const WarmCars = () => {
-  useEffect(() => {
-    const idle =
-      window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1500));
-    idle(warmCars);
-  }, []);
-  return null;
-};
-
 // where each card lies on the floor of the box (its top left, px) and how
 // it's turned
 const LIE = [

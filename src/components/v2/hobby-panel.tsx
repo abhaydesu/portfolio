@@ -72,7 +72,7 @@ const skyOf = (mood: Mood) => (mood.wet ? `rain-${mood.time}` : mood.time);
 const FIT_WINDOW = new Set<HobbyId>(["reading"]);
 
 // hobbies with enough to say that their panel can open up into a window
-export const HAS_MORE: ReadonlySet<HobbyId> = new Set([
+const HAS_MORE: ReadonlySet<HobbyId> = new Set([
   "photography",
   "reading",
 ]);

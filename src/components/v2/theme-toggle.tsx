@@ -9,8 +9,8 @@ let latest: ViewTransition | undefined;
 /*
  * Day and night, in a drop of its own beside the navbar (nav.tsx). It shows
  * the theme it takes you to (a crescent by day, a sun at night) and turns it
- * over on a click, with the snap of a wall switch: the light goes, or comes,
- * softly from the top of the page down, where the browser can. The icon is
+ * over on a click, with the snap of a wall switch: night falls softly from
+ * the top of the page and day rises from the bottom, where the browser can. The icon is
  * picked by the .dark class alone, so the server's render always matches.
  */
 export const ThemeToggle = ({ className }: { className?: string }) => {

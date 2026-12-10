@@ -125,13 +125,4 @@ export const projects: Project[] = [
             description: "This website you're on :)",
             tech: ['TypeScript', 'Next.js', 'TailwindCSS', 'Motion']
         },
-        {
-            id: 13,
-            title: "Coming soon",
-            src: "/projects/coming-soon.png",
-            href:"",
-            github: "",
-            description: "...",
-            tech: ['><'],
-        },
     ]

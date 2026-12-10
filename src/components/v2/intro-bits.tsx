@@ -37,7 +37,7 @@ export const Dotted = ({ children }: { children: React.ReactNode }) => (
 );
 
 // the small icon after a hint's words: grey at rest, in the accent on hover
-export const WordIcon = ({ children }: { children: React.ReactNode }) => (
+const WordIcon = ({ children }: { children: React.ReactNode }) => (
   <span className="near-icon near-tint ml-1 inline-flex translate-y-[-0.04em] align-middle text-neutral-400 transition-colors duration-300 group-hover/w:text-(--accent) group-focus-visible/w:text-(--accent) group-aria-expanded/w:text-(--accent)">
     {children}
   </span>

@@ -1,6 +1,6 @@
 // what I work with, each in its brand colour. the logos themselves are in
 // stack-logos.ts: they're only seen with the folder open (stack-word.tsx)
-export type Tech = { id: string; name: string; color: string };
+type Tech = { id: string; name: string; color: string };
 
 export const STACK: Tech[] = [
   { id: "react", name: "React", color: "#61DAFB" },

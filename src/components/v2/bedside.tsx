@@ -45,7 +45,7 @@ const book = (
 const SHELVES: { id: string; label: string; books: Book[] }[] = [
   {
     id: "favourites",
-    label: "five i'd recommend",
+    label: "few i'd recommend",
     books: [
       book(
         "travelling-cat",
@@ -94,7 +94,7 @@ const SHELVES: { id: string; label: string; books: Book[] }[] = [
   },
   {
     id: "reading",
-    label: "on the nightstand",
+    label: "currently reading",
     books: [
       book(
         "kamogawa",
@@ -118,7 +118,7 @@ const SHELVES: { id: string; label: string; books: Book[] }[] = [
   },
   {
     id: "next",
-    label: "the pile that keeps growing",
+    label: "on the reading list",
     books: [
       book("1984", "1984", "George Orwell", "#b3130f", "#f6eee4", 328),
       book(
@@ -214,41 +214,35 @@ const SMALL: Layout = {
 };
 
 const BIG: Layout = {
-  w: 860,
+  w: 782,
   h: 300,
   book: 128,
   books: [
     // the ones I'd recommend, spread out
     ...[
-      { x: 10, y: 72, r: -8 },
-      { x: 78, y: 22, r: 5 },
-      { x: 128, y: 98, r: -2 },
-      { x: 194, y: 34, r: 9 },
-      { x: 226, y: 116, r: -6 },
+      { x: 20, y: 72, r: -8 },
+      { x: 88, y: 22, r: 5 },
+      { x: 138, y: 98, r: -2 },
+      { x: 204, y: 34, r: 9 },
+      { x: 236, y: 116, r: -6 },
     ].map((l, i) => ({ ...l, book: FAVOURITES.books[i] })),
     // on the nightstand: the one being read, put down on the next
-    { x: 436, y: 30, r: -7, book: READING.books[0] },
-    { x: 482, y: 84, r: 5, book: READING.books[1], reading: true },
+    { x: 409, y: 30, r: -7, book: READING.books[0] },
+    { x: 455, y: 84, r: 5, book: READING.books[1], reading: true },
     // the pile, squared up more or less
     ...[
-      { x: 664, y: 58, r: -8 },
-      { x: 694, y: 40, r: 7 },
-      { x: 678, y: 80, r: -2 },
-      { x: 706, y: 70, r: 4 },
+      { x: 637, y: 58, r: -8 },
+      { x: 667, y: 40, r: 7 },
+      { x: 651, y: 80, r: -2 },
+      { x: 679, y: 70, r: 4 },
     ].map((l, i) => ({ ...l, book: NEXT.books[i] })),
   ],
   labels: [
-    { text: FAVOURITES.label, x: 150, y: 270, r: -2 },
-    { text: READING.label, x: 510, y: 270, r: 1.5 },
-    { text: NEXT.label, x: 742, y: 270, r: -1 },
+    { text: FAVOURITES.label, x: 164, y: 270, r: -2 },
+    { text: READING.label, x: 473, y: 270, r: 1.5 },
+    { text: NEXT.label, x: 700, y: 270, r: -1 },
   ],
-  props: (
-    <>
-      <Glasses x={598} y={214} r={12} />
-      <Pencil x={566} y={24} r={-14} length={140} />
-      <Ticket x={150} y={14} r={-10} />
-    </>
-  ),
+  props: <Ticket x={160} y={14} r={-10} />,
 };
 
 export const Bedside = ({

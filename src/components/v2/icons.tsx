@@ -160,14 +160,19 @@ export const Plus = () => (
 );
 
 // pikaicons' multiple-cross-cancel
-export const Close = () => (
-  <Pika className="size-[0.85em] transition-transform duration-300 ease-out group-hover/i:rotate-90">
+export const Close = ({ className }: { className?: string } = {}) => (
+  <Pika
+    className={cn(
+      "size-[0.85em] transition-transform duration-300 ease-out group-hover/i:rotate-90",
+      className,
+    )}
+  >
     <path d="m6 18 6-6m0 0 6-6m-6 6L6 6m6 6 6 6" />
   </Pika>
 );
 
-export const Expand = () => (
-  <Svg className="size-[0.85em]">
+export const Expand = ({ className }: { className?: string } = {}) => (
+  <Svg className={cn("size-[0.85em]", className)}>
     <g className="transition-transform duration-300 ease-out group-hover/i:translate-x-[1.5px] group-hover/i:-translate-y-[1.5px]">
       <path d="M9.5 2.5h4v4M13.5 2.5L9 7" />
     </g>

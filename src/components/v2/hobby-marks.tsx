@@ -1,7 +1,5 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-
 /*
  * The marks the about-me words wear, each with its own move on hover (they
  * animate on the word's `group/w`). Keyframes live in globals.css ("v2:
@@ -50,37 +48,6 @@ export const Devil = () => (
       ))}
     </g>
   </svg>
-);
-
-// the hover sweep every hobby word shares, like a broadcast graphic: an edge
-// band then the main band sweep across the word on a slant, in the hobby's
-// own colours (football's is united's gold and red). sits behind the words;
-// leaving sweeps it back. `className` sizes it where the word has no padding
-export const Sweep = ({
-  edge,
-  band,
-  className,
-}: {
-  edge: string;
-  band: string;
-  className?: string;
-}) => (
-  <span
-    aria-hidden
-    className={cn(
-      "pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]",
-      className,
-    )}
-  >
-    <span
-      style={{ backgroundColor: edge }}
-      className="absolute inset-0 transition-[clip-path] duration-[380ms] ease-[cubic-bezier(0.65,0,0.35,1)] [clip-path:polygon(0_0,0_0,-0.8em_100%,0_100%)] group-hover/w:[clip-path:polygon(0_0,calc(100%+0.8em)_0,100%_100%,0_100%)]"
-    />
-    <span
-      style={{ backgroundColor: band }}
-      className="absolute inset-0 transition-[clip-path] delay-[50ms] duration-[420ms] ease-[cubic-bezier(0.65,0,0.35,1)] [clip-path:polygon(0_0,0_0,-0.8em_100%,0_100%)] group-hover/w:[clip-path:polygon(0_0,calc(100%+0.8em)_0,100%_100%,0_100%)]"
-    />
-  </span>
 );
 
 /* ---------- photography ---------- */

@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { PugGate } from "./pug-gate";
 import { whenIdle } from "./lazy-part";
 
 /*
  * The page's sign-off, set like a small poster: a mountain over a lake,
- * painted in pixels, a word of thanks in its corner and the old man's pug
- * sat above it, the way to him (see pug-gate.tsx).
+ * painted in pixels, with a word of thanks in its corner.
  *
  * One broad mountain with snow down its gullies, soft clouds behind it, a
  * band of forest along the far bank (pines, and round trees that turn with
@@ -31,14 +29,7 @@ import { whenIdle } from "./lazy-part";
  * (ground.ts). All of that is in sunset-scene.ts; this is where it hangs.
  */
 
-export const SunsetFooter = ({
-  open,
-  onToggle,
-}: {
-  // the old man's panel, opened by following his pug from the thanks
-  open: boolean;
-  onToggle: (anchor: DOMRect) => void;
-}) => {
+export const SunsetFooter = () => {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -80,7 +71,6 @@ export const SunsetFooter = ({
         data-intro="text"
         className="pointer-events-none -mt-6 flex flex-col items-start gap-1 text-[15px] text-neutral-800 sm:absolute sm:-top-[116px] md:-top-[124px] sm:left-0 sm:z-[1] sm:mt-0"
       >
-        <PugGate open={open} onToggle={onToggle} />
         thanks for stopping by.
       </p>
       <div

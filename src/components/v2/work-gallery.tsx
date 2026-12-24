@@ -423,7 +423,7 @@ const MAT: Record<number, string> = {
   2: ld("#e9e5f2", "#1f1b2a"),
   // order book: a pale bench, green and red on white
   3: ld("#e4ebe6", "#1b221e"),
-  // lexiq: a sky over fields
+  // bide: a sky over fields
   4: ld("#e6ebe2", "#1d221b"),
   // git pilot: warm paper
   5: ld("#efe9df", "#25211b"),

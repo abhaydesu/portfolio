@@ -25,6 +25,8 @@ const underlined =
   "bg-[radial-gradient(circle,var(--dot)_0.8px,transparent_1.15px)] bg-[length:5px_3px] bg-[position:0_calc(100%-1px)] bg-repeat-x [--dot:var(--color-neutral-400)] hover:[--dot:var(--accent)] focus-visible:[--dot:var(--accent)] aria-expanded:[--dot:var(--accent)]";
 export const Dotted = ({ children }: { children: React.ReactNode }) => (
   <span
+    // (where the pointer lies down as a line, while you're on its word)
+    data-pointer-line
     // a little padding below, which the line doesn't make room for, keeps
     // the dots clear of the letters' tails
     className={cn(

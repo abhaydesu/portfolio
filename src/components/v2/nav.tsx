@@ -4,6 +4,8 @@ import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { outline } from "./liquid";
 import { ThemeToggle } from "./theme-toggle";
+import { Squash } from "./squash";
+import { tink } from "./feedback";
 
 /*
  * The way round the page: a pill of glass at the top of the screen with the
@@ -19,8 +21,10 @@ import { ThemeToggle } from "./theme-toggle";
  * Opening moves the switch, so going for the switch never opens it: closed,
  * it stays closed while you're on that, or only passing over the name to it.
  *
- * Behind the names a softer drop marks where you are. It runs to whichever
- * you point at, pulling its tail after it, and back when you leave.
+ * Behind the names a softer drop marks where you are. Tab to another and it
+ * runs there, pulling its tail after it. Under a mouse the pointer is the
+ * mark instead (pointer.tsx): it fills whichever name it's on just as the
+ * mark would, and the mark makes way while it does.
  *
  * The names are laid out by the browser as they are when it's open, and
  * only ever moved from there; the glass is drawn to fit them (liquid.ts).
@@ -595,7 +599,9 @@ export const Nav = () => {
             <path ref={path(2)} />
           </clipPath>
         </defs>
-        <path ref={mark} className="liquid-mark" />
+        <g className="liquid-mark-wrap">
+          <path ref={mark} className="liquid-mark" />
+        </g>
         <path
           ref={path(3)}
           fill="none"
@@ -616,17 +622,21 @@ export const Nav = () => {
               href={i ? `#${s.id}` : "#"}
               aria-current={active === i ? "location" : undefined}
               onClick={(e) => visit(e, i)}
-              onPointerEnter={(e) =>
-                e.pointerType === "mouse" && api.current.point(i)
-              }
+              // under a mouse the pointer itself is the mark: it fills the
+              // name as the mark would, and the mark makes way (globals.css)
+              data-pointer="fit"
+              // a glass tink as the pointer lands on a name (feedback.tsx)
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") tink();
+              }}
               onFocus={() => api.current.point(i)}
               onBlur={() => api.current.point(null)}
               className={cn(
-                "flex items-center rounded-full px-3.5 transition-colors duration-300 hover:text-neutral-900",
+                "flex items-center rounded-full px-3.5 transition-colors duration-150 hover:text-neutral-900",
                 active === i ? "text-neutral-900" : "text-neutral-500",
               )}
             >
-              {s.label}
+              <Squash>{s.label}</Squash>
             </a>
           </li>
         ))}

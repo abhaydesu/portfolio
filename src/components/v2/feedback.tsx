@@ -140,6 +140,54 @@ export function thwack() {
   });
 }
 
+/*
+ * The nav's names, as the pointer lands on one: a small glass tink, a high
+ * sine with a fainter one a fifth above it. Hovering isn't a press, so the
+ * browser only lets it sound once the page has been clicked or typed in
+ */
+export function tink() {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive)
+    return;
+  audio((ac) => {
+    chirp(ac, {
+      from: 2350,
+      to: 2280,
+      type: "sine",
+      gain: 0.018,
+      duration: 0.16,
+    });
+    chirp(ac, {
+      from: 3520,
+      to: 3480,
+      type: "sine",
+      gain: 0.006,
+      duration: 0.11,
+    });
+  });
+}
+
+/*
+ * The nearest a page can come to the trackpad's own click, for the pointer
+ * landing on something: a dry tap, a few ms of noise up high and a short
+ * knock under it, quiet. (A page can't reach the trackpad's haptics; a
+ * phone's vibration has no pointer to go with.) Like tink, only once the
+ * page has been clicked or typed in
+ */
+export function tap() {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive)
+    return;
+  audio((ac) => {
+    snap(ac, ac.currentTime + 0.004, 2900, 0.09, 0.007);
+    chirp(ac, {
+      from: 190,
+      to: 120,
+      type: "sine",
+      gain: 0.05,
+      duration: 0.024,
+    });
+  });
+}
+
 // the switch makes its own sound (flick), so it's left out here
 const ticks = (target: Element) =>
   !target.closest(

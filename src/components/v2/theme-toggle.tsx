@@ -48,6 +48,9 @@ export const ThemeToggle = ({ className }: { className?: string }) => {
       type="button"
       onClick={flip}
       aria-label="Switch between light and dark"
+      // the pointer fills it as a round mark, inside the drop (pointer.tsx)
+      data-pointer="fit"
+      data-pointer-inset="4"
       title="Light / dark"
       data-sound="switch"
       className={className}

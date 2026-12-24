@@ -4,20 +4,13 @@ import { getImageProps } from "next/image";
 import { useLayoutEffect, useRef, useState } from "react";
 import { groundMask } from "./ground";
 import { preload } from "react-dom";
-import {
-  AnimatePresence,
-  m,
-  useIsPresent,
-  type Variants,
-} from "motion/react";
+import { AnimatePresence, m, useIsPresent, type Variants } from "motion/react";
 import { cn } from "@/lib/utils";
 import { SectionLabel } from "./section-label";
 import { Close, Expand } from "./icons";
 import { PHOTOS, PHOTO_PREVIEW, type Hobby, type HobbyId } from "./data";
 import type { Dock } from "./dock";
 import type { Football } from "./football";
-import type { Weather } from "./weather";
-import { moodNow, sceneOf, type Mood } from "./fireside-mood";
 import { lazyPart } from "./lazy-part";
 
 // what's inside the panels: only wanted once one's opened, so each is its
@@ -33,7 +26,6 @@ const PhotoTable = lazyPart(() =>
 const Sketchbook = lazyPart(() =>
   import("./sketchbook").then((m) => m.Sketchbook),
 );
-const Fireside = lazyPart(() => import("./fireside").then((m) => m.Fireside));
 
 const PARTS: Record<HobbyId, { warm: () => Promise<void> }[]> = {
   football: [FootballCard],
@@ -41,7 +33,6 @@ const PARTS: Record<HobbyId, { warm: () => Promise<void> }[]> = {
   hotwheels: [ToyBox],
   photography: [PhotoTable],
   sketches: [Sketchbook],
-  fireside: [Fireside],
 };
 
 // fetch a hobby's panel ahead of its opening: as the pointer heads for its
@@ -57,25 +48,13 @@ const UNTITLED = new Set<HobbyId>([
   "football",
   "reading",
   "sketches",
-  "fireside",
 ]);
-
-// panels set at night, whose ground is dark and whose buttons are light
-// (the fireside's, unless it's a dry day there)
-const DARK = new Set<HobbyId>(["fireside"]);
-const isDark = (id: HobbyId, mood: Mood) =>
-  DARK.has(id) && !(id === "fireside" && sceneOf(mood) === "day");
-// the fireside's sky, behind its scene (see .hobby-ground in globals.css)
-const skyOf = (mood: Mood) => (mood.wet ? `rain-${mood.time}` : mood.time);
 
 // windows that take their content's height rather than the full one
 const FIT_WINDOW = new Set<HobbyId>(["reading"]);
 
 // hobbies with enough to say that their panel can open up into a window
-const HAS_MORE: ReadonlySet<HobbyId> = new Set([
-  "photography",
-  "reading",
-]);
+const HAS_MORE: ReadonlySet<HobbyId> = new Set(["photography", "reading"]);
 
 /*
  * Where a closing window flies to: its hobby word in the about text, as a
@@ -188,7 +167,6 @@ export const HobbyPanel = ({
   onExpand,
   onClose,
   football,
-  weather,
 }: {
   // AnimatePresence's popLayout needs the panel's element
   ref?: React.Ref<HTMLDivElement>;
@@ -198,11 +176,7 @@ export const HobbyPanel = ({
   onExpand: () => void;
   onClose: () => void;
   football: Football;
-  weather: Weather;
 }) => {
-  // what the old man's up to, settled as the panel opens (not changing under
-  // you while it's open)
-  const [mood] = useState(() => moodNow(weather));
   // the window's pictures, fetched while the panel's docked: on a laptop as
   // soon as it opens (so the glide into the window isn't held up), but on
   // a phone only once "more" is pressed, rather than spend someone's data
@@ -262,11 +236,7 @@ export const HobbyPanel = ({
       onAnimationComplete={(done) => done === "shown" && setArrived(true)}
       transition={LAYOUT}
     >
-      <Ground
-        hobby={hobby}
-        expanded={expanded}
-        sky={hobby.id === "fireside" ? skyOf(mood) : undefined}
-      />
+      <Ground hobby={hobby} expanded={expanded} />
       <m.div
         ref={card}
         layout
@@ -289,14 +259,7 @@ export const HobbyPanel = ({
           )}
           {/* the buttons reach a little past their glyphs (padding taken back
             by a negative margin), so they're easy to hit and nothing shifts */}
-          <div
-            className={cn(
-              "ml-auto flex items-center gap-4 text-xs",
-              isDark(hobby.id, mood)
-                ? "text-[#efe6d2]/45 [&_button]:hover:text-[#efe6d2]"
-                : "text-neutral-500",
-            )}
-          >
+          <div className="ml-auto flex items-center gap-4 text-xs text-neutral-500">
             {!expanded && HAS_MORE.has(hobby.id) && (
               <button
                 onClick={onExpand}
@@ -305,7 +268,8 @@ export const HobbyPanel = ({
                 data-sound="open"
                 className="group/i -m-1.5 inline-flex items-center gap-1 p-1.5 hover:text-neutral-900"
               >
-                more <Expand />
+                <span>more</span>
+                <Expand className="translate-y-[1px]" />
               </button>
             )}
             <button
@@ -314,7 +278,8 @@ export const HobbyPanel = ({
               aria-label={`close ${hobby.label}`}
               className="group/i -m-1.5 inline-flex items-center gap-1 p-1.5 hover:text-neutral-900"
             >
-              {expanded && "close"} <Close />
+              {expanded && <span>close</span>}
+              <Close className={expanded ? "translate-y-[1.5px]" : undefined} />
             </button>
           </div>
         </m.div>
@@ -348,12 +313,7 @@ export const HobbyPanel = ({
             {expanded ? (
               <HobbyMore id={hobby.id} />
             ) : (
-              <HobbyContent
-                id={hobby.id}
-                football={football}
-                mood={mood}
-                onClose={onClose}
-              />
+              <HobbyContent id={hobby.id} football={football} />
             )}
           </m.div>
         </AnimatePresence>
@@ -366,15 +326,7 @@ export const HobbyPanel = ({
 // fading into the paper at a soft, wavering edge. it reaches past the card
 // so the fade happens around the content, not over it. the edge is drawn for
 // the ground's actual size, so the fade is the same width on every side
-const Ground = ({
-  hobby,
-  expanded,
-  sky,
-}: {
-  hobby: Hobby;
-  expanded: boolean;
-  sky?: string;
-}) => {
+const Ground = ({ hobby, expanded }: { hobby: Hobby; expanded: boolean }) => {
   const el = useRef<HTMLDivElement>(null);
   const [mask, setMask] = useState<string | null>(null);
   useLayoutEffect(() => {
@@ -394,7 +346,6 @@ const Ground = ({
       ref={el}
       aria-hidden
       data-ground={hobby.id}
-      data-sky={sky}
       layout
       transition={LAYOUT}
       style={
@@ -418,13 +369,9 @@ const Ground = ({
 const HobbyContent = ({
   id,
   football,
-  mood,
-  onClose,
 }: {
   id: HobbyId;
   football: Football;
-  mood: Mood;
-  onClose: () => void;
 }) => {
   switch (id) {
     case "photography":
@@ -440,8 +387,6 @@ const HobbyContent = ({
       return <Sketchbook sizes="14rem" />;
     case "hotwheels":
       return <ToyBox />;
-    case "fireside":
-      return <Fireside mood={mood} onLeave={onClose} />;
     case "football":
       return <FootballCard data={football} />;
     case "reading":
@@ -462,8 +407,8 @@ const HobbyMore = ({ id }: { id: HobbyId }) => {
       return (
         <div className="flex min-h-0 flex-1 flex-col gap-4">
           <MoreIntro>
-            &ldquo;photography&rdquo; seems a bit overkill, just some photos i clicked with
-            my phone - Samsung s22.
+            &ldquo;photography&rdquo; seems a bit overkill, just some photos i
+            clicked with my phone - Samsung s22.
           </MoreIntro>
           <PhotoTable
             srcs={PHOTOS}

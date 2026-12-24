@@ -5,9 +5,7 @@ export type HobbyId =
   | "football"
   | "hotwheels"
   | "sketches"
-  | "reading"
-  // not a hobby: the old man by the fire, who opens in a panel all the same
-  | "fireside";
+  | "reading";
 
 export type Hobby = {
   id: HobbyId;
@@ -50,12 +48,6 @@ export const HOBBIES: Hobby[] = [
     label: "sketches",
     color: ld("#e6e2d9", "#26231e"),
     ink: ld("#6b5a43", "#d2bf9c"),
-  },
-  {
-    id: "fireside",
-    label: "fireside",
-    color: ld("#ebe2d4", "#241c14"),
-    ink: ld("#a8541a", "#eba065"),
   },
 ];
 

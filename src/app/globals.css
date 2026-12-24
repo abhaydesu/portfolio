@@ -75,6 +75,113 @@
   }
 }
 
+/* the pointer (components/v2/pointer.tsx): once a mouse moves, the system's
+   cursor goes and the dot takes over, except where something keeps a cursor
+   of its own (a pixel picture's, a photo's grab), which then shows instead.
+   a thing marked pressable with a class is the dot's, not the system's.
+   (set on the page and on what the browser gives a hand of its own, not on
+   everything: a cursor passes down, so the pixel pictures' reach their
+   insides) */
+@layer base {
+  :root.pointer-on,
+  :root.pointer-on
+    :where(
+      a[href],
+      button,
+      summary,
+      select,
+      label[for],
+      [role="button"],
+      [role="tab"],
+      input:is(
+        [type="checkbox"],
+        [type="radio"],
+        [type="submit"],
+        [type="button"]
+      )
+    ) {
+    cursor: none;
+  }
+}
+@layer utilities {
+  :root.pointer-on .cursor-pointer {
+    cursor: none;
+  }
+}
+/* a label taking the pointer's pill as it lands (components/v2/squash.tsx):
+   the word squashes, overshoots and settles, as each letter in turn flashes
+   and cools back, 7ms apart. the colour runs across the word from the
+   thing's own (--g) to the far side of the wheel (--r a letter's place, --n
+   how many) */
+.squash {
+  --g: var(--accent, var(--ink, var(--color-neutral-800)));
+  display: inline-block;
+}
+.squash span span {
+  --gd: color-mix(
+    in oklch,
+    var(--g),
+    oklch(from var(--g) l c calc(h + 150))
+      calc(var(--r) / max(var(--n) - 1, 1) * 100%)
+  );
+}
+:is(a, button):is(:hover, :focus-visible) .squash {
+  animation: squash 0.49s linear;
+}
+:is(a, button):is(:hover, :focus-visible) .squash span span {
+  animation: squash-flash 0.38s ease-out calc(var(--r) * 7ms);
+}
+@keyframes squash {
+  16% {
+    scale: 1.07 0.88;
+  }
+  42% {
+    scale: 0.97 1.05;
+  }
+  68% {
+    scale: 1.01 0.99;
+  }
+}
+/* (from and to are the letter's own colour) */
+@keyframes squash-flash {
+  8%,
+  30% {
+    color: var(--gd);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .squash,
+  .squash span span {
+    animation: none !important;
+  }
+}
+
+/* the page's ink, or the colour of what it's over (--tint) */
+.v2-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+  will-change: transform;
+  /* (filled, or only a ring, as its shape at rest asks: see pointer.tsx) */
+  --ink-of: var(--tint, light-dark(#1d1a17, #fff));
+  background-color: color-mix(
+    in srgb,
+    var(--ink-of) var(--fill, 100%),
+    transparent
+  );
+  box-shadow: inset 0 0 0 var(--ring, 0px) var(--ink-of);
+  transition:
+    background-color 0.12s,
+    box-shadow 0.12s;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -288,87 +395,6 @@ html {
       transparent 70%
     ),
     var(--ground);
-}
-/* the fireside's ground is the night itself: the sky of its game screen,
-   carried out past the screen's edges and faded into the paper, with a
-   little firelight low down and a dusting of grain */
-.hobby-ground[data-ground="fireside"],
-.dark .v2 .hobby-ground[data-ground="fireside"] {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.58 0 0 0 0 0.8 0 0 0 0.35 -0.12'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")
-      0 0 / 180px 180px,
-    radial-gradient(50% 30% at 42% 34%, rgb(194 103 31 / 0.1), transparent 70%),
-    linear-gradient(
-      to bottom,
-      #090b1c,
-      #10142e 30%,
-      #161b3c 46%,
-      #0d1028 62%,
-      #090b1c
-    );
-  --fade: 26px;
-}
-/* by day: a clear sky, the sun's warmth up by it, lighter toward the
-   island's horizon */
-.hobby-ground[data-ground="fireside"][data-sky="day"],
-.dark .v2 .hobby-ground[data-ground="fireside"][data-sky="day"] {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.3 -0.12'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")
-      0 0 / 180px 180px,
-    radial-gradient(
-      26% 22% at 76% 9%,
-      rgb(255 240 190 / 0.55),
-      transparent 70%
-    ),
-    linear-gradient(
-      to bottom,
-      #7db4df,
-      #9cc7e8 30%,
-      #bcdbee 46%,
-      #a9d0ea 62%,
-      #8dbde2
-    );
-}
-/* rain by day: low and grey */
-.hobby-ground[data-ground="fireside"][data-sky="rain-day"],
-.dark .v2 .hobby-ground[data-ground="fireside"][data-sky="rain-day"] {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.88 0 0 0 0 0.92 0 0 0 0.3 -0.12'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")
-      0 0 / 180px 180px,
-    radial-gradient(
-      40% 26% at 60% 44%,
-      rgb(214 160 90 / 0.12),
-      transparent 70%
-    ),
-    linear-gradient(
-      to bottom,
-      #5a6572,
-      #6c7884 30%,
-      #7c8792 46%,
-      #6a7581 62%,
-      #56616d
-    );
-}
-/* a flash of lightning, for a frame or two (set by the scene) */
-.hobby-ground[data-ground="fireside"][data-flash] {
-  filter: brightness(2.6) saturate(0.4);
-}
-/* rain at night: darker than a dry one, and greyer, with the lantern's
-   warmth where the fire's would be */
-.hobby-ground[data-ground="fireside"][data-sky="rain-night"],
-.dark .v2 .hobby-ground[data-ground="fireside"][data-sky="rain-night"] {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.6 0 0 0 0 0.64 0 0 0 0 0.74 0 0 0 0.35 -0.12'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")
-      0 0 / 180px 180px,
-    radial-gradient(40% 26% at 60% 44%, rgb(214 140 60 / 0.1), transparent 70%),
-    linear-gradient(
-      to bottom,
-      #080a12,
-      #0e121c 30%,
-      #141925 46%,
-      #0c1019 62%,
-      #080a12
-    );
 }
 
 .no-scrollbar {
@@ -707,22 +733,6 @@ html {
   }
 }
 
-/* v2: the fireside. the scene is a canvas that runs itself; all that's left
-   here is the dialogue box's blinking caret */
-.fs-caret {
-  animation: fs-caret 1s steps(1) infinite;
-}
-@keyframes fs-caret {
-  50% {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fs-caret {
-    animation: none;
-  }
-}
-
 /* v2: the navbar's liquid glass (components/v2/nav.tsx): a wash of the
    paper over what's behind it, a light along its top and a softer one along
    its foot, a hairline, and a soft shadow. it's kept out of sight until it's
@@ -769,6 +779,15 @@ html {
 .liquid-mark {
   fill: rgb(40 34 26 / 0.07);
 }
+/* while the pointer's on the names, it's the mark (pointer.tsx) */
+.liquid-mark-wrap {
+  transition: opacity 0.2s ease;
+}
+:root.pointer-on
+  .liquid-nav:has(li [data-pointer="fit"]:hover)
+  .liquid-mark-wrap {
+  opacity: 0;
+}
 .liquid-rim-top {
   stop-color: rgb(255 255 255 / 1);
 }
@@ -806,8 +825,7 @@ html {
 /* the about text noticing the pointer (see useNotice in home.tsx): with a
    mouse over it, the plain words step back a shade, and each thing in it
    that does something turns toward the pointer, by how near it is (--near,
-   0 to 1): its icon leans and drifts its way, and a hobby's band comes up
-   faintly behind its word. the grey icons all bloom into their colours at
+   0 to 1): its icon leans and drifts its way. the grey icons all bloom into their colours at
    once */
 .about-text {
   transition: color 0.6s ease;
@@ -850,14 +868,4 @@ html {
 }
 .about-text[data-looking] .near-tint {
   color: var(--accent);
-}
-.about-text .near-band {
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-.about-text[data-looking] .near-band {
-  opacity: calc(var(--near, 0) * 0.6);
-}
-.about-text [aria-pressed="true"] .near-band {
-  opacity: 0;
 }

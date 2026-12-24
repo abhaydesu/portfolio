@@ -42,11 +42,11 @@ export const projects: Project[] = [
         },
         {
             id: 4,
-            title: "Lexiq",
-            src: "/projects/lexiq.png",
-            darkSrc: "/projects/lexiq-dark.png",
-            href: "https://lexiq-seven.vercel.app",
-            github: "https://github.com/abhaydesu/lexiq",
+            title: "Bide",
+            src: "/projects/bide-light.png",
+            darkSrc: "/projects/bide-dark.png",
+            href: "https://bide.abhaydesu.me",
+            github: "https://github.com/abhaydesu/bide",
             description: "An epub reader, built for providing a seamless and cozy reading experience",
             tech: ["TypeScript", "React.js", "TailwindCSS"]
         },

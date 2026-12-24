@@ -8,6 +8,8 @@ import { HOBBIES, LINKS, type HobbyId } from "./data";
 import { BangaloreNow } from "./identity";
 import { ClickFeedback } from "./feedback";
 import { Cursors } from "./cursors";
+import { Pointer } from "./pointer";
+import { Squash } from "./squash";
 import {
   GithubIcon,
   LeetcodeIcon,
@@ -26,12 +28,7 @@ import {
   InternshipWord,
   PostcardWord,
 } from "./intro-bits";
-import {
-  AnimatePresence,
-  LazyMotion,
-  m,
-  useReducedMotion,
-} from "motion/react";
+import { AnimatePresence, LazyMotion, m, useReducedMotion } from "motion/react";
 import {
   HobbyPanel,
   pillTarget,
@@ -43,7 +40,6 @@ import { SectionLabel } from "./section-label";
 import { StackWord } from "./stack-word";
 import {
   Devil,
-  Sweep,
   RaceCar,
   ReadingBook,
   Polaroid,
@@ -117,7 +113,6 @@ export const Home = ({
       onExpand={() => setOpenHobby({ ...openHobby, expanded: true })}
       onClose={closeHobby}
       football={football}
-      weather={weather}
     />
   );
 
@@ -125,84 +120,82 @@ export const Home = ({
     // the page's palette lives on this wrapper (see .v2 in globals.css), so
     // it follows the theme without touching the site's older pages
     <LazyMotion features={motionFeatures} strict>
-    <div className="v2">
-      <ClickFeedback />
-      <Cursors />
-      <Warm />
-      <Nav />
-      <main className="min-h-screen bg-(--paper) px-7 py-24 text-neutral-800 sm:px-8 md:py-32">
-        {/* on its way in, each part fades up in turn, in the order it's
+      <div className="v2">
+        <ClickFeedback />
+        <Cursors />
+        <Pointer />
+        <Warm />
+        <Nav />
+        <main className="min-h-screen bg-(--paper) px-7 py-24 text-neutral-800 sm:px-8 md:py-32">
+          {/* on its way in, each part fades up in turn, in the order it's
           read (v2-enter in globals.css, --enter its place in line) */}
-        <div
-          data-bp-column
-          className="mx-auto flex max-w-[32rem] flex-col gap-[88px] md:gap-[104px]"
-        >
-          {/* the intro and its links read as one block, like a letterhead */}
-          <div className="flex flex-col gap-14 md:gap-16">
-            <Intro weather={weather} />
-            {/* the links sit as far from the text above as from work below */}
-            <div className="flex flex-col gap-14 md:gap-16">
-              <Bio />
-              <Links />
-            </div>
-          </div>
-
           <div
-            id="work"
-            className="v2-enter -mt-6 scroll-mt-20 [--enter:3] md:-mt-8"
+            data-bp-column
+            className="mx-auto flex max-w-[32rem] flex-col gap-[88px] md:gap-[104px]"
           >
-            <WorkSection />
-          </div>
+            {/* the intro and its links read as one block, like a letterhead */}
+            <div className="flex flex-col gap-14 md:gap-16">
+              <Intro weather={weather} />
+              {/* the links sit as far from the text above as from work below */}
+              <div className="flex flex-col gap-14 md:gap-16">
+                <Bio />
+                <Links />
+              </div>
+            </div>
 
-          {/* drawn up a little, as work is: the work cards keep room below
+            <div
+              id="work"
+              className="v2-enter -mt-6 scroll-mt-20 [--enter:3] md:-mt-8"
+            >
+              <WorkSection />
+            </div>
+
+            {/* drawn up a little, as work is: the work cards keep room below
             them for the longest description (so the page doesn't jump as
             they shuffle), which would otherwise widen this gap past the
             others */}
-          <section
-            id="about"
-            className="v2-enter -mt-6 scroll-mt-20 [--enter:4] sm:-mt-[47px] md:-mt-[55px]"
-          >
-            <AboutMe openId={openHobby?.id ?? null} onToggle={toggleHobby} />
-          </section>
+            <section
+              id="about"
+              className="v2-enter -mt-6 scroll-mt-20 [--enter:4] sm:-mt-[47px] md:-mt-[55px]"
+            >
+              <AboutMe openId={openHobby?.id ?? null} onToggle={toggleHobby} />
+            </section>
 
-          {/* docked beside the column on xl, where on a switch the old panel
+            {/* docked beside the column on xl, where on a switch the old panel
             exits on one side as the new one enters on the other; below
             that, in the page under the about text */}
-          {docked ? (
-            <AnimatePresence mode="sync" custom={exitInto}>
-              {panel}
-            </AnimatePresence>
-          ) : (
-            <InPage open={!!openHobby} openId={openHobby?.id} held={expanded}>
-              <AnimatePresence mode="wait" custom={exitInto}>
+            {docked ? (
+              <AnimatePresence mode="sync" custom={exitInto}>
                 {panel}
               </AnimatePresence>
-            </InPage>
+            ) : (
+              <InPage open={!!openHobby} openId={openHobby?.id} held={expanded}>
+                <AnimatePresence mode="wait" custom={exitInto}>
+                  {panel}
+                </AnimatePresence>
+              </InPage>
+            )}
+
+            <SunsetFooter />
+          </div>
+        </main>
+
+        {/* behind an opened-up window; clicking it sends the window home */}
+        <AnimatePresence>
+          {expanded && (
+            <m.div
+              key="backdrop"
+              aria-hidden
+              onClick={closeHobby}
+              data-sound="close"
+              className="fixed inset-0 z-40 bg-(--paper)/60 backdrop-blur-[6px]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { duration: 0.4 } }}
+              exit={{ opacity: 0, transition: { duration: 0.45, delay: 0.1 } }}
+            />
           )}
-
-          <SunsetFooter
-            open={openHobby?.id === "fireside"}
-            onToggle={(anchor) => toggleHobby("fireside", anchor)}
-          />
-        </div>
-      </main>
-
-      {/* behind an opened-up window; clicking it sends the window home */}
-      <AnimatePresence>
-        {expanded && (
-          <m.div
-            key="backdrop"
-            aria-hidden
-            onClick={closeHobby}
-            data-sound="close"
-            className="fixed inset-0 z-40 bg-(--paper)/60 backdrop-blur-[6px]"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: 0.4 } }}
-            exit={{ opacity: 0, transition: { duration: 0.45, delay: 0.1 } }}
-          />
-        )}
-      </AnimatePresence>
-    </div>
+        </AnimatePresence>
+      </div>
     </LazyMotion>
   );
 };
@@ -219,7 +212,7 @@ export const Home = ({
 // ground reaches beyond the panel
 const EDGE_ROOM = 24;
 
-const InPage = ({
+export const InPage = ({
   open,
   openId,
   held,
@@ -308,18 +301,18 @@ const InPage = ({
 
 /* ---------- intro ---------- */
 
-// the picture, in its mat: a margin of the page and a grey line round it
+// the picture, sized to the footprint of its former mat
 const Avatar = () => (
   <div
     data-intro="media"
-    className="relative size-14 shrink-0 overflow-hidden rounded-md shadow-[0_0_0_4px_var(--paper),0_0_0_5.25px_var(--color-neutral-300)]"
+    className="relative size-[66px] shrink-0 overflow-hidden rounded-md"
   >
     <Image
       src="/about/avatar-2.jpeg"
       alt="Abhay Singh"
       fill
       preload
-      sizes="56px"
+      sizes="66px"
       quality={90}
       className="object-cover"
     />
@@ -359,13 +352,13 @@ const Intro = ({ weather }: { weather: Weather }) => (
 // up from the page with a little of their colour in them
 const LINK_STYLE: Record<
   string,
-  { Icon: () => React.ReactNode; day: string; night: string; tilt: number }
+  { Icon: () => React.ReactNode; day: string; night: string }
 > = {
-  resume: { Icon: ResumeIcon, day: "#b4532a", night: "#e08a5f", tilt: -2 },
-  linkedin: { Icon: LinkedinIcon, day: "#2f6db5", night: "#6fa3e6", tilt: 1.5 },
-  github: { Icon: GithubIcon, day: "#6b4fb5", night: "#a48ee6", tilt: -1.5 },
-  leetcode: { Icon: LeetcodeIcon, day: "#c27a12", night: "#e9a845", tilt: 2 },
-  x: { Icon: XIcon, day: "#1d8a6b", night: "#4fc7a1", tilt: -1 },
+  resume: { Icon: ResumeIcon, day: "#b4532a", night: "#e08a5f" },
+  linkedin: { Icon: LinkedinIcon, day: "#2f6db5", night: "#6fa3e6" },
+  github: { Icon: GithubIcon, day: "#6b4fb5", night: "#a48ee6" },
+  leetcode: { Icon: LeetcodeIcon, day: "#c27a12", night: "#e9a845" },
+  x: { Icon: XIcon, day: "#1d8a6b", night: "#4fc7a1" },
 };
 
 const Links = () => (
@@ -373,7 +366,7 @@ const Links = () => (
   // wrap); the others fade back while one is picked up
   <nav className="v2-enter flex flex-wrap justify-center gap-4 text-sm [--enter:2] [&:has(a:hover)>a:not(:hover)]:opacity-55 [&:has(a:hover)>a:not(:hover)]:saturate-[.35] [&:has(a:focus-visible)>a:not(:focus-visible)]:opacity-55">
     {LINKS.map((l) => {
-      const { Icon, day, night, tilt } = LINK_STYLE[l.label];
+      const { Icon, day, night } = LINK_STYLE[l.label];
       return (
         <a
           key={l.label}
@@ -386,53 +379,16 @@ const Links = () => (
               ? "noopener noreferrer"
               : "me noopener noreferrer"
           }
-          style={
-            {
-              "--accent": ld(day, night),
-              "--key": ld(
-                `color-mix(in srgb, ${day} 6%, #f7f7f5)`,
-                `color-mix(in srgb, ${night} 8%, #1d1c19)`,
-              ),
-              "--key-up": ld(
-                `color-mix(in srgb, ${day} 20%, #f7f7f5)`,
-                `color-mix(in srgb, ${night} 24%, #1d1c19)`,
-              ),
-              // its edge, seen once it's lifted (at night lighter than the
-              // page, not darker, or it vanishes into it)
-              "--edge": ld(
-                `color-mix(in srgb, ${day} 45%, #f7f7f5)`,
-                `color-mix(in srgb, ${night} 42%, #24221f)`,
-              ),
-              "--tilt": `${tilt}deg`,
-            } as React.CSSProperties
-          }
-          // the link stays where it is and only its face lifts, so the
-          // pointer can't slip off a corner as it tips and set it flickering
-          className="group/i transition-[opacity,filter] duration-250 outline-none"
+          style={{ "--accent": ld(day, night) } as React.CSSProperties}
+          // plain, an icon in its own colour and the name: the pointer's pill
+          // is what comes up round it, in that colour, as the name squashes
+          // through it and darkens
+          className="group/i flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-neutral-600 transition-[opacity,filter,color] duration-150 outline-none hover:text-neutral-900 focus-visible:bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] focus-visible:text-neutral-900"
         >
-          <span
-            className={cn(
-              "flex items-center gap-1.5 rounded-[6px] bg-(--key) px-2 py-1 text-neutral-600 group-hover/i:text-neutral-900 group-focus-visible/i:text-neutral-900",
-              "shadow-[inset_0_1px_0_var(--hi),0_0_0_var(--edge),0_0_0_-6px_rgb(0_0_0/0)]",
-              "transition-[translate,rotate,background-color,box-shadow] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]",
-              "group-hover/i:-translate-y-[3px] group-hover/i:rotate-(--tilt) group-hover/i:bg-(--key-up) group-hover/i:shadow-[inset_0_1px_0_var(--hi),0_3px_0_var(--edge),0_10px_14px_-6px_rgb(0_0_0/0.28)]",
-              "group-focus-visible/i:-translate-y-[3px] group-focus-visible/i:rotate-(--tilt) group-focus-visible/i:bg-(--key-up) group-focus-visible/i:shadow-[inset_0_1px_0_var(--hi),0_3px_0_var(--edge),0_10px_14px_-6px_rgb(0_0_0/0.28)]",
-              "group-active/i:-translate-y-px group-active/i:shadow-[inset_0_1px_0_var(--hi),0_1px_0_var(--edge),0_3px_5px_-3px_rgb(0_0_0/0.25)] group-active/i:duration-75",
-              // at night a shadow can't show on a page that dark, so the
-              // depth comes from light instead: the face lit faintly from
-              // above, a brighter rim along its top and shade along its
-              // foot, and the lit edge under it
-              "dark:bg-[image:linear-gradient(to_bottom,rgb(255_255_255/0.05),transparent_75%)]",
-              "dark:group-hover/i:shadow-[inset_0_1px_0_rgb(255_255_255/0.2),inset_0_-1px_0_rgb(0_0_0/0.3),0_3px_0_var(--edge),0_4px_0_rgb(0_0_0/0.55),0_14px_20px_-6px_rgb(0_0_0/0.9)]",
-              "dark:group-focus-visible/i:shadow-[inset_0_1px_0_rgb(255_255_255/0.2),inset_0_-1px_0_rgb(0_0_0/0.3),0_3px_0_var(--edge),0_4px_0_rgb(0_0_0/0.55),0_14px_20px_-6px_rgb(0_0_0/0.9)]",
-              "dark:group-active/i:shadow-[inset_0_1px_0_rgb(255_255_255/0.16),inset_0_-1px_0_rgb(0_0_0/0.3),0_1px_0_var(--edge),0_2px_0_rgb(0_0_0/0.55)]",
-            )}
-          >
-            <span className="text-(--accent)">
-              <Icon />
-            </span>
-            {l.label}
+          <span className="text-(--accent)">
+            <Icon />
           </span>
+          <Squash>{l.label}</Squash>
         </a>
       );
     })}
@@ -442,7 +398,7 @@ const Links = () => (
 const seeqlo = experiences.find((e) => e.company === "Seeqlo")!;
 
 // a div, not a p: the internship card rendered inside it is block content
-const Bio = () => (
+export const Bio = () => (
   <div
     data-intro="text"
     className="v2-enter text-[15px] leading-loose text-neutral-600 [--enter:1]"
@@ -609,7 +565,7 @@ function useNotice(ref: React.RefObject<HTMLDivElement | null>) {
   }, [ref]);
 }
 
-const AboutMe = ({
+export const AboutMe = ({
   openId,
   onToggle,
 }: {
@@ -697,11 +653,9 @@ const United = () => (
   </span>
 );
 
-// a hobby named inside the about text, highlighted in the colour its panel
-// opens in. on hover each one sweeps into its own colours, like a broadcast
-// graphic. every one is set the same way, the word and a small icon of its
-// own that does a little something on hover; the colour is what tells them
-// apart
+// a hobby named inside the about text, in the colour its panel opens in.
+// every one is set the same way, the word and a small icon of its own that
+// does a little something on hover; the colour is what tells them apart
 const HobbyWord = ({
   id,
   openId,
@@ -712,7 +666,7 @@ const HobbyWord = ({
   openId: HobbyId | null;
   onToggle: (id: HobbyId, anchor?: DOMRect) => void;
   // the wording used in the sentence; defaults to the hobby's label
-  children?: React.ReactNode;
+  children?: string;
 }) => {
   const hobby = HOBBIES.find((h) => h.id === id)!;
   const isOpen = openId === id;
@@ -734,20 +688,20 @@ const HobbyWord = ({
         {
           "--pill": look.pill,
           "--ink": look.word,
-          "--on": look.sweep.text,
-          "--band": look.sweep.band,
+          "--on": look.deep,
         } as React.CSSProperties
       }
       className={cn(
         // at rest just the word, bold and in the hobby's ink, so it reads as
         // something to press before you're near it; a phone has no hover to
-        // tell you. the hobby's sweep runs over it on hover, and its colour
-        // stays while its panel is open, so the word and the panel still read
-        // as one. the padding is for those, and taken back with the margin so
-        // at rest the word sits in the sentence like any other. its hit area
-        // reaches a few px above and below the band (an unseen ::before), so
-        // a thumb finds it without the band itself growing
-        "group/w relative -mx-[3px] inline-flex before:absolute before:inset-x-0 before:-inset-y-1 items-center gap-1 rounded-[5px] px-[5px] leading-normal font-bold transition-[color,background-color,box-shadow,translate] duration-300 active:translate-y-px",
+        // tell you. on hover the pointer's pill comes round it in the same
+        // colour, the word squashes as its letters flash (see Squash) and it settles a
+        // shade deeper; its colour stays while its panel is open, so the word
+        // and the panel still read as one. the padding is for the pill and
+        // the open bubble, and taken back with the margin so at rest the word
+        // sits in the sentence like any other. its hit area reaches a few px
+        // above and below (an unseen ::before), so a thumb finds it
+        "group/w relative -mx-[3px] inline-flex before:absolute before:inset-x-0 before:-inset-y-1 items-center gap-1 rounded-[5px] px-[5px] leading-normal font-bold transition-[color,background-color,box-shadow] duration-150",
         isOpen
           ? // open: a soft bubble standing off the page. a light edge on top,
             // a deeper curve below, and a plain shadow under it. at night the
@@ -755,28 +709,20 @@ const HobbyWord = ({
             // would glow from underneath), and the shadow is deeper to show
             "bg-(--pill) text-(--ink) shadow-[inset_0_1.5px_1px_var(--hi),inset_0_-2.5px_3px_color-mix(in_srgb,var(--ink)_16%,transparent),0_1px_1px_rgb(0_0_0/0.08),0_3px_6px_-2px_rgb(0_0_0/0.14)] dark:shadow-[inset_0_1px_0.5px_rgb(255_255_255/0.16),inset_0_-2.5px_3px_rgb(0_0_0/0.28),0_1px_1px_rgb(0_0_0/0.5),0_4px_8px_-2px_rgb(0_0_0/0.7)]"
           : "text-(--ink)",
-        // the words take the sweep's own text colour as its band passes
-        "hover:text-(--on) hover:delay-[140ms]",
+        // and a shade deeper on hover
+        "hover:text-(--on)",
       )}
     >
-      {/* its band, come up faintly as the pointer nears (see useNotice) */}
-      <span
-        aria-hidden
-        style={{ backgroundColor: look.sweep.band }}
-        className="near-band pointer-events-none absolute inset-0 rounded-[inherit]"
-      />
-      {/* the sweep, behind the words */}
-      <Sweep edge={look.sweep.edge} band={look.sweep.band} />
       <span className="relative tracking-tighter">
-        {children ?? hobby.label}
+        <Squash>{children ?? hobby.label}</Squash>
       </span>
-      {/* in the hobby's ink, and the sweep's text colour on hover. centred
+      {/* in the hobby's ink, and a shade deeper on hover. centred
         on the word's lowercase letters (most marks sit cap-high in their
         boxes, which reads as resting on the baseline) */}
       <span
         className={cn(
-          "near-icon relative inline-flex translate-y-[0.085em] text-[0.95em] transition-colors duration-300",
-          "group-hover/w:text-(--on) group-hover/w:delay-[160ms]",
+          "near-icon relative inline-flex translate-y-[0.085em] text-[0.95em] transition-colors duration-150",
+          "group-hover/w:text-(--on)",
           "text-(--ink)",
         )}
       >
@@ -786,8 +732,8 @@ const HobbyWord = ({
   );
 };
 
-// the words in the about text (the fireside's is in the sunset)
-type WordId = Exclude<HobbyId, "fireside">;
+// the words in the about text
+type WordId = HobbyId;
 
 const LOOKS: Record<
   WordId,
@@ -800,67 +746,38 @@ const LOOKS: Record<
     // the open bubble's ground: the panel's by day; at night lifted and
     // richer than the panel's, so the bubble stands off the dark page
     pill: string;
-    // the hover sweep's two colours, its edge then its band, and the words'
-    // colour on it
-    sweep: { edge: string; band: string; text: string };
+    // the word and its icon on hover: a shade deeper by day, paler at night
+    deep: string;
   }
 > = {
-  // each the same way: a pastel band in the hobby's own colour, led in by a
-  // pastel edge that belongs to it, with the word deepened on it; at night a
-  // soft dark tint, the word in a pale pastel
   football: {
     word: ld("#b4524a", "#f2b3ab"),
     pill: ld("#f1d7d4", "#5e2924"),
     Icon: Devil,
-    // united's red and yellow, softened
-    sweep: {
-      edge: ld("#fbe9a6", "#8f7d3c"),
-      band: ld("#f8d4cf", "#5a2a26"),
-      text: ld("#8f2f27", "#fbd9d4"),
-    },
+    deep: ld("#8f2f27", "#fbd9d4"),
   },
   hotwheels: {
     word: ld("#486dbf", "#a9c2f5"),
     pill: ld("#cfe0fb", "#264383"),
     Icon: RaceCar,
-    // the packaging's orange track and blue
-    sweep: {
-      edge: ld("#fdd3a8", "#9a6a3d"),
-      band: ld("#d3e0fa", "#263f73"),
-      text: ld("#2c4f9e", "#dbe6fd"),
-    },
+    deep: ld("#2c4f9e", "#dbe6fd"),
   },
   photography: {
     word: ld("#58738d", "#b5cbe0"),
     pill: ld("#dfe6ec", "#30465c"),
     Icon: Polaroid,
-    // the print's sky
-    sweep: {
-      edge: ld("#cbe5f6", "#4c6f88"),
-      band: ld("#dbe6ef", "#2e4458"),
-      text: ld("#3b5670", "#e1ebf4"),
-    },
+    deep: ld("#3b5670", "#e1ebf4"),
   },
   sketches: {
     word: ld("#836c50", "#dccbaa"),
     pill: ld("#e6e2d9", "#4f4433"),
     Icon: SketchPencil,
-    // a pencil's yellow
-    sweep: {
-      edge: ld("#f8e6a6", "#8f7d45"),
-      band: ld("#ece3d3", "#4a3f2f"),
-      text: ld("#5f4d36", "#f1e7d2"),
-    },
+    deep: ld("#5f4d36", "#f1e7d2"),
   },
   reading: {
     word: ld("#577945", "#b8d4a3"),
     pill: ld("#dde6d5", "#34512a"),
     Icon: ReadingBook,
-    // a leaf's green
-    sweep: {
-      edge: ld("#e9f2d4", "#5f7d48"),
-      band: ld("#dceacf", "#2f4a26"),
-      text: ld("#3f5d2f", "#e1eed6"),
-    },
+    deep: ld("#3f5d2f", "#e1eed6"),
   },
 };

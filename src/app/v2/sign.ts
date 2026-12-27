@@ -69,7 +69,7 @@ const ART = `<svg viewBox="-78 -78 156 156" aria-hidden="true"><defs>${bands("ar
 <g clip-path="url(#in-stripes)"><g id="stripes" fill="${STRIPE}" opacity="0">${BARS}</g></g>
 <g clip-path="url(#in-panel)"><g transform="scale(1.27)"><g id="turn" class="turn" fill="#ffffff" stroke="#ffffff"><path d="M15 23V-1Q15 -8 8 -8H-9" fill="none" stroke-width="11"/><path d="M-28 -8L-10 -20.5V4.5Z" stroke-width="3" stroke-linejoin="round"/></g></g></g></g></g></svg>`;
 
-const LINK = `<a id="way-home" href="/v2" data-home data-tag="Back to home" aria-label="Back to the home page">${ART}</a>`;
+const LINK = `<a id="way-home" href="/" data-home data-tag="Back to home" aria-label="Back to the home page">${ART}</a>`;
 
 const ARROW = `<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M17 10H3.5M9 4.5L3.5 10L9 15.5"/></svg>`;
 

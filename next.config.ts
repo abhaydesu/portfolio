@@ -20,11 +20,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // the old /about and /projects pages are now sections of the home page
+  // legacy /projects route now lives at /work
   async redirects() {
     return [
-      { source: "/about", destination: "/#about", permanent: true },
-      { source: "/projects", destination: "/#work", permanent: true },
+      { source: "/projects", destination: "/work", permanent: true },
     ];
   },
   async headers() {

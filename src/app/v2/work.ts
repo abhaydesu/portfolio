@@ -68,7 +68,7 @@ const used = (list: string[]) => {
 };
 
 const words = (p: Project) =>
-  `<div class="about"><h2 class="name">${named(p)}</h2><p>${safe(p.description.trim().replace(/\.$/, ""))}. <a class="say" href="/v2/work/${slug(p)}" aria-label="Read more about ${safe(p.title.trim())}">Read more</a></p>${used(p.tech)}</div>`;
+  `<div class="about"><h2 class="name">${named(p)}</h2><p>${safe(p.description.trim().replace(/\.$/, ""))}. <a class="say" href="/work/${slug(p)}" aria-label="Read more about ${safe(p.title.trim())}">Read more</a></p>${used(p.tech)}</div>`;
 
 function job(p: Project, landing: boolean, soon: boolean) {
   const name = safe(p.title.trim());

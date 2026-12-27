@@ -1,4 +1,4 @@
-import { corner } from "./corner";
+import { corner } from "./v2/corner";
 
 // made ahead of time, and again in the background once it's this old (in
 // seconds), so nobody waits for any of it. The football score needs it often

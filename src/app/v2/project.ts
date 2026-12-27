@@ -109,14 +109,14 @@ export async function projectPage(name: string) {
     )
     .join(
       "",
-    )}<nav id="next" aria-label="More work"><a href="/v2/work/${slug(next)}"><span>Next</span><b>${safe(next.title.trim())}</b></a></nav>`;
+    )}<nav id="next" aria-label="More work"><a href="/work/${slug(next)}"><span>Next</span><b>${safe(next.title.trim())}</b></a></nav>`;
 
   const html = await readFile(
     join(process.cwd(), "src/app/v2/project.html"),
     "utf8",
   );
   return html
-    .replaceAll("<!--UP-->", `/v2/work#${name}`)
+    .replaceAll("<!--UP-->", `/work#${name}`)
     .replace("<!--NAME-->", () => title)
     .replace("<!--HEAD-->", () => head)
     .replace("<!--BODY-->", () => body);

@@ -21,7 +21,7 @@ const ABOUT = `<svg viewBox="-13 -15.5 26 26" aria-hidden="true"><clipPath id="b
 
 // "see-work" is where the briefcase comes out of and goes back to when the
 // street is out of sight (trip.js)
-const BAR = `<div id="under" aria-hidden="true"></div><nav id="bar" aria-label="Main"><i aria-hidden="true"></i><a href="/v2" data-home data-to="home">${HOME}Home</a><a id="see-work" href="/v2/work" data-work data-to="work">${WORK}Work</a><a href="/v2/about" data-to="about">${ABOUT}About</a></nav>`;
+const BAR = `<div id="under" aria-hidden="true"></div><nav id="bar" aria-label="Main"><i aria-hidden="true"></i><a href="/" data-home data-to="home">${HOME}Home</a><a id="see-work" href="/work" data-work data-to="work">${WORK}Work</a><a href="/about" data-to="about">${ABOUT}About</a></nav>`;
 
 const STYLE = `<style>
 #bar,#under{display:none}

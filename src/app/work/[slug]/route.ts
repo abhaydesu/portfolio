@@ -1,7 +1,7 @@
-import { withAgentation } from "../../agentation";
-import { withBar } from "../../bar";
-import { projectPage } from "../../project";
-import { order, slug } from "../../work";
+import { withAgentation } from "../../v2/agentation";
+import { withBar } from "../../v2/bar";
+import { projectPage } from "../../v2/project";
+import { order, slug } from "../../v2/work";
 
 // nothing here changes between deploys
 export const dynamic = "force-static";

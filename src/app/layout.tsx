@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/json-ld";
 import { SITE } from "@/lib/site";
 import { ErrorBoundary } from "@/components/error-boundary";
 import Script from "next/script";
+import { Agentation } from "agentation";
 
 export const viewport: Viewport = {
   // the page opens by day whatever the device prefers, so the browser's bar
@@ -112,6 +113,10 @@ export default function RootLayout({
         >
           <ErrorBoundary>{children}</ErrorBoundary>
         </ThemeProvider>
+        {/* click-to-annotate toolbar for coding agents, local dev only */}
+        {process.env.NODE_ENV === "development" && (
+          <Agentation endpoint="http://localhost:4747" />
+        )}
       </body>
     </html>
   );

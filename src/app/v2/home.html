@@ -3,14 +3,19 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>Home</title>
-<link rel="preload" href="/fonts/Satoshi-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/Satoshi-Medium.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/FigtreeVariable.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/v2/app-4ca89a768f.js" as="script">
+<link rel="preload" href="/fonts/Satoshi-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/Satoshi-Medium.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/Satoshi-Bold.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/FigtreeVariable.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/v2/app-11242a26b6.js" as="script">
 <script>
 const seen=new Promise((yes)=>{addEventListener('pagereveal',(e)=>e.viewTransition?e.viewTransition.finished.finally(yes):yes(),{once:true});if(!('onpagereveal' in window))requestAnimationFrame(()=>requestAnimationFrame(yes))});
 /* going to a project's page and back, its picture is the same picture (where the browser can do that) */
 {const shot=(url)=>{const s=/\/v2\/work\/([\w-]+)$/.exec(new URL(url??'x:/').pathname)?.[1],c=s&&document.getElementById(s)?.querySelector('.screen'),b=c?.getBoundingClientRect();return b&&b.bottom>0&&b.top<innerHeight?c:null},over=(e,url)=>{const c=e.viewTransition&&shot(url);if(!c)return;const d='drawn' in c.dataset;delete c.dataset.drawn;c.style.viewTransitionName='shot';e.viewTransition.finished.finally(()=>{c.style.viewTransitionName='';if(d)c.dataset.drawn=''})};
 addEventListener('pageswap',(e)=>{over(e,e.activation?.entry.url);try{sessionStorage.setItem('work-at',scrollY)}catch{}});addEventListener('pagereveal',(e)=>over(e,window.navigation?.activation?.from?.url))}
+/* The first look: the page waits (never long) for the street to be painted, then all of it fades in at once while the car pulls in. If the street is late the words go first and it fades in after them. Coming from another of these pages there's nothing to wait for */
+{const d=document.documentElement.dataset,kind=performance.getEntriesByType('navigation')[0]?.type;if(d.view==='home'){if(kind==='back_forward'||kind!=='reload'&&document.referrer.startsWith(location.origin+'/v2'))d.late='';else{d.arrive=d.wait='';const show=()=>{if(!('wait' in d))return;if(!('painted' in d))d.late='';delete d.wait;d.in='';setTimeout(()=>{delete d.in},700)};addEventListener('painted',show,{once:true});setTimeout(show,600)}}}
 </script>
 <style>
+/* the first look (see the script above) */
+[data-wait] :is(#page,#bar,#under){opacity:0}[data-in] :is(#page,#bar,#under){animation:first .55s ease-out both}@keyframes first{from{opacity:0}}
+[data-view=home]:not([data-painted]) #car{opacity:0}[data-late] #car{transition:opacity .45s ease-out}@media (prefers-reduced-motion:reduce){[data-in] :is(#page,#bar,#under){animation:none}}
 @font-face{font-family:Satoshi;src:url(/fonts/Satoshi-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Satoshi;src:url(/fonts/Satoshi-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Satoshi;src:url(/fonts/Satoshi-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -255,7 +260,7 @@ html:not([data-side=about]) #about,html[data-view=home]:not([data-moving]) #abou
 <script>window.WEATHER=/*WEATHER*/null;window.SONGS=/*SONGS*/null;if(/[?&]rain\b/.test(location.search))window.WEATHER={temp:22,feels:23,day:true,...window.WEATHER,code:61};if(document.documentElement.dataset.view==='work'&&performance.getEntriesByType('navigation')[0]?.type==='back_forward')try{scrollTo(0,+sessionStorage.getItem('work-at')||0)}catch{}</script>
 <script>
 /* the drawing starts once the words are up, and after any transition into this page is over */
-seen.then(()=>setTimeout(()=>{const s=document.createElement('script');s.src='/v2/app-4ca89a768f.js';document.head.append(s)}))
+seen.then(()=>setTimeout(()=>{const s=document.createElement('script');s.src='/v2/app-11242a26b6.js';document.head.append(s)}))
 </script>
 <script>
 /* the labels follow a mouse (tag.js). With a finger, a tap on an underlined word or a logo shows its label, and the next tap or a scroll puts it away */

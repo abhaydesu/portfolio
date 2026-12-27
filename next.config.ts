@@ -42,6 +42,25 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // the street corner's scripts are named after their contents
+      {
+        source: "/v2/:file((?:app|things|react)-\\w+\\.js)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/projects/:dir(films|more)/:file*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
       {
         source: "/:dir(football|haikyu|puzzles)/:file*",
         headers: [

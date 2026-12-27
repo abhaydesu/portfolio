@@ -57,7 +57,7 @@ export const projects: Project[] = [
             darkSrc: "/projects/git-pilot-dark.png",
             href: "https://gitpilot.abhaydesu.me/",
             github: "https://github.com/abhaydesu/git-pilot-cli",
-            description: "A cli tool that makes git simpler, leveraging AI. With 900+ all-time downloads",
+            description: "A cli tool that makes git simpler, leveraging AI. With 2.3k+ all-time downloads",
             tech: ['Node.js', 'JavaScript', 'Express', 'Gemini API']
         },
         {

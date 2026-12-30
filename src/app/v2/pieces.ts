@@ -17,6 +17,11 @@ export type Piece = { ratio: number; says: string; to?: string } & (
 export const pieces: Record<string, Piece[]> = {
   "hash-it": [
     {
+      image: "hash-it-ascii.webp",
+      ratio: 16 / 9,
+      says: "Solve it once: the Hash-It mark over an ASCII hash field",
+    },
+    {
       loop: "hash-it-log",
       ratio: 16 / 9,
       says: "Logging a solved problem and the key idea that cracked it",
@@ -33,6 +38,11 @@ export const pieces: Record<string, Piece[]> = {
       ratio: 16 / 9,
       says: "Recalling a problem from memory, then checking the note",
       to: "each-day-is-a-short-list",
+    },
+    {
+      image: "hash-it-laptop.webp",
+      ratio: 16 / 9,
+      says: "Hash-It open in a browser: stop blanking in interviews",
     },
     {
       image: "hash-it-logo-blue.webp",
@@ -53,6 +63,11 @@ export const pieces: Record<string, Piece[]> = {
   ],
   baithak: [
     {
+      image: "baithak-cards.webp",
+      ratio: 16 / 9,
+      says: "A deck of Baithak game cards and mascots",
+    },
+    {
       loop: "baithak-secrets",
       ratio: 16 / 9,
       says: "The phone dealing secret words in a game of Imposter",
@@ -69,6 +84,11 @@ export const pieces: Record<string, Piece[]> = {
       ratio: 16 / 9,
       says: "Pass the Bomb running down the clock as the phone goes around",
       to: "one-phone-runs-the-game",
+    },
+    {
+      image: "baithak-dock.webp",
+      ratio: 16 / 9,
+      says: "Baithak and its cast of characters lined up in a glass dock",
     },
     {
       loop: "baithak-score",
@@ -90,6 +110,12 @@ export const pieces: Record<string, Piece[]> = {
   ],
   "order-book": [
     {
+      image: "order-book-depth.webp",
+      ratio: 16 / 9,
+      says: "Best price, then first in line: live bid and ask depth meeting at a 0.05 spread",
+      to: "best-price-then-first-in-line",
+    },
+    {
       loop: "order-book-trade",
       ratio: 16 / 9,
       says: "A drawn machine matching a buyer with a seller",
@@ -100,6 +126,12 @@ export const pieces: Record<string, Piece[]> = {
       ratio: 1440 / 1040,
       says: "13.93 million operations a second on one thread, 1.76 times faster after profiling",
       to: "nearly-twice-as-fast-starting-with-one-line",
+    },
+    {
+      image: "order-book-chips.webp",
+      ratio: 16 / 9,
+      says: "Isometric bid and ask cassettes with FIFO order priority and the five order types",
+      to: "five-ways-to-order",
     },
     {
       image: "order-book-dark.webp",
@@ -116,6 +148,12 @@ export const pieces: Record<string, Piece[]> = {
   ],
   bide: [
     {
+      image: "bide-papers.webp",
+      ratio: 16 / 9,
+      says: "Sepia, paper and night reading themes with inline highlights and word lookup",
+      to: "the-page-is-yours",
+    },
+    {
       image: "bide-read.webp",
       ratio: 2240 / 1228,
       says: "Walden open at two pages, with two highlights",
@@ -125,6 +163,12 @@ export const pieces: Record<string, Piece[]> = {
       image: "bide-year.png",
       ratio: 1116 / 1052,
       says: "A meadow where a poppy grows for every day you read",
+    },
+    {
+      image: "bide-privacy.webp",
+      ratio: 16 / 9,
+      says: "Read your books in peace: offline PWA with no server, no sign-in, and IndexedDB storage",
+      to: "what-leaves-your-device",
     },
     {
       image: "bide-send.png",
@@ -151,6 +195,11 @@ export const pieces: Record<string, Piece[]> = {
   ],
   "git-pilot": [
     {
+      image: "git-pilot-keys.webp",
+      ratio: 16 / 9,
+      says: "Git, in plain English: sculpted git, pilot and confirm keycaps",
+    },
+    {
       loop: "git-pilot-terminal",
       ratio: 16 / 9,
       says: "The four commands being used in a terminal",
@@ -161,6 +210,12 @@ export const pieces: Record<string, Piece[]> = {
       ratio: 1440 / 1040,
       says: "2.3k+ all-time npm downloads, 22 allowlisted git commands, zero middleman servers and local secret scanning",
       to: "checked-before-its-sent",
+    },
+    {
+      image: "git-pilot-prompt.webp",
+      ratio: 16 / 9,
+      says: "Nothing runs without your OK: suggested command with Abort selected by default",
+      to: "it-drafts-you-decide",
     },
     {
       image: "git-pilot-commands.webp",
@@ -177,6 +232,12 @@ export const pieces: Record<string, Piece[]> = {
   ],
   "dip-dash": [
     {
+      image: "dip-dash-controls.webp",
+      ratio: 16 / 9,
+      says: "Retro arcade controls for Dip-Dash with queued directional input and 0.15s hops past 150",
+      to: "it-gets-harder-and-then-so-do-you",
+    },
+    {
       loop: "dip-dash-run",
       ratio: 1280 / 712,
       says: "A run through the traffic",
@@ -187,6 +248,12 @@ export const pieces: Record<string, Piece[]> = {
       ratio: 1440 / 1040,
       says: "Traffic speeds up 15% every 50 rows, and hops quicken past a score of 150",
       to: "it-gets-harder-and-then-so-do-you",
+    },
+    {
+      image: "dip-dash-arcade.webp",
+      ratio: 16 / 9,
+      says: "Isometric voxel highway diorama with cars, trees and the hopping player",
+      to: "a-road-thats-made-as-you-go",
     },
     {
       image: "dip-dash-crossing.webp",
@@ -203,6 +270,12 @@ export const pieces: Record<string, Piece[]> = {
   ],
   pathly: [
     {
+      image: "pathly-redirect.webp",
+      ratio: 16 / 9,
+      says: "Short links that count every click: long URL compressed through a 302 Redis redirect",
+      to: "sent-on-first-counted-after",
+    },
+    {
       image: "pathly-form.png",
       ratio: 1420 / 820,
       says: "Making a short link",
@@ -213,6 +286,11 @@ export const pieces: Record<string, Piece[]> = {
       ratio: 2000 / 1163,
       says: "Click analytics with total clicks and clicks per day charted for each short link",
       to: "sent-on-first-counted-after",
+    },
+    {
+      image: "pathly-mark.webp",
+      ratio: 16 / 9,
+      says: "The Pathly mark, click sparkline, 302 Redis hit and expiry options",
     },
     {
       image: "pathly-pipeline.webp",

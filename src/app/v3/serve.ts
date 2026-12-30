@@ -4,10 +4,12 @@ import { about, withThings } from "../v2/about";
 import { withAgentation } from "../v2/agentation";
 import { withBar } from "../v2/bar";
 import { withSky } from "../v2/sky";
+import { songs, withSongOrder } from "../v2/songs";
 import { stack } from "../v2/stack";
 import { weather } from "../v2/weather";
 import { order, slug, workCards } from "../v2/work";
 import { withMore } from "./more";
+import { shirt } from "./shirt";
 
 const TITLE = { home: "Home", work: "Work", about: "About" };
 const BASE = "/v3";
@@ -19,6 +21,7 @@ const rebase = (html: string) =>
     .replaceAll('href="/about"', `href="${BASE}/about"`)
     .replaceAll('href="/"', `href="${BASE}"`);
 
+const json = (v: unknown) => JSON.stringify(v).replaceAll("<", "\\u003c");
 
 const page = (html: string) =>
   new Response(withAgentation(rebase(html)), {
@@ -33,11 +36,13 @@ const page = (html: string) =>
 // be a single movement; `view` is which you land on, and `project` the one you're
 // reading about, if any
 export async function car(view: keyof typeof TITLE, project = "") {
-  const [html, now, me, cards] = await Promise.all([
+  const [html, now, me, cards, list, out] = await Promise.all([
     readFile(join(process.cwd(), "src/app/v3/page.html"), "utf8"),
     weather(),
     about(),
     withMore(workCards(view === "work" && !project), project),
+    songs(),
+    shirt(),
   ]);
   const title = order.find((p) => slug(p) === project)?.title.trim();
   const filled = html
@@ -52,8 +57,8 @@ export async function car(view: keyof typeof TITLE, project = "") {
     )
     .replace("<!--STACK-->", () => stack)
     .replace("<!--PROJECTS-->", () => cards)
-    .replace("/*WEATHER*/null", () =>
-      JSON.stringify(now).replaceAll("<", "\\u003c"),
-    );
-  return page(withSky(withBar(withThings(filled)), now?.day));
+    .replace("/*WEATHER*/null", () => json(now))
+    .replace("/*SONGS*/null", () => json(list))
+    .replace("/*SHIRT*/null", () => json(out));
+  return page(withSongOrder(withSky(withBar(withThings(filled)), now?.day)));
 }

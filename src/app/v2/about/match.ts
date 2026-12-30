@@ -5,7 +5,7 @@
  */
 
 const API = "https://site.api.espn.com/apis/site/v2/sports/soccer";
-const UNITED = "360";
+export const UNITED = "360";
 const IST = "Asia/Kolkata";
 
 export type Cup = "league" | "europe" | "fa" | "other";
@@ -34,7 +34,7 @@ type Side = {
     displayName: string;
   };
 };
-type Event = {
+export type Event = {
   date: string;
   league?: { name?: string };
   competitions: {
@@ -58,7 +58,7 @@ const get = async <T>(path: string, every: number): Promise<T | null> => {
     return null;
   }
 };
-const schedule = async (path: string) =>
+export const schedule = async (path: string) =>
   (await get<{ events?: Event[] }>(path, 60))?.events ?? [];
 
 const show = (iso: string, o: Intl.DateTimeFormatOptions) =>
@@ -86,13 +86,13 @@ const cupOf = (name: string): Cup =>
       : /\bfa cup/i.test(name)
         ? "fa"
         : "other";
-const stateOf = (e: Event) => e.competitions[0].status.type.state;
+export const stateOf = (e: Event) => e.competitions[0].status.type.state;
 
 // a cup tie can also end after extra time, or on penalties
 const over = (s = "") =>
   /pen/i.test(s) ? "Pens" : /aet/i.test(s) ? "AET" : "FT";
 
-function match(e: Event): Match {
+export function match(e: Event): Match {
   const { competitors, status } = e.competitions[0];
   const home = competitors.find((c) => c.homeAway === "home")!;
   const away = competitors.find((c) => c.homeAway === "away")!;
@@ -118,7 +118,7 @@ function match(e: Event): Match {
 
 const PLAYED = ["eng.1", "uefa.champions", "eng.fa", "eng.league_cup"];
 const byDate = (a: Event, b: Event) => +new Date(a.date) - +new Date(b.date);
-const finished = async () =>
+export const finished = async () =>
   (
     await Promise.all(
       PLAYED.map((l) => schedule(`${l}/teams/${UNITED}/schedule`)),

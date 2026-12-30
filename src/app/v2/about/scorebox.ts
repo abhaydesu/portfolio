@@ -15,7 +15,7 @@ type At = {
   gap?: number;
 };
 const text = (x: number, y: number, s: string, o: At) =>
-  `<text x="${x}" y="${y}" text-anchor="middle" font-family="${o.font ?? "Figtree, Satoshi"}, sans-serif" font-weight="${o.weight ?? 800}" font-size="${o.size}" fill="${o.fill ?? "#fff"}"${o.gap ? ` letter-spacing="${o.gap}" dx="${o.gap / 2}"` : ""}>${safe(s)}</text>`;
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="${o.font ?? "Satoshi"}, sans-serif" font-weight="${o.weight ?? 800}" font-size="${o.size}" fill="${o.fill ?? "#fff"}"${o.gap ? ` letter-spacing="${o.gap}" dx="${o.gap / 2}"` : ""}>${safe(s)}</text>`;
 const svg = (
   kind: string,
   w: number,

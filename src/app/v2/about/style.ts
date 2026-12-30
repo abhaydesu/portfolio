@@ -11,14 +11,16 @@ export const STYLE = `<style>
 html:not([data-open]) #lay{visibility:hidden}
 #clear{all:unset;position:absolute;inset:0}
 [data-open] #about{z-index:auto}[data-open] #leave{z-index:12}[data-open] #lay{animation:come .2s both}@keyframes come{from{opacity:0}}
-#cap{position:absolute;left:0;text-align:center;font-size:17px;line-height:1.45;color:#ffffffb8;font-weight:400;max-width:calc(100vw - 48px);transition:transform .45s cubic-bezier(.3,1.1,.4,1)}#cap b{display:block;font-weight:500;color:#fff;font-size:clamp(20px,1.6vw,26px);line-height:1.3;letter-spacing:-.015em;text-wrap:balance}
+#books-lay{pointer-events:none}
+#cap{position:absolute;left:0;text-align:center;font-size:var(--t3,17px);line-height:1.45;color:#ffffffb8;font-weight:400;max-width:calc(100vw - 48px);transition:transform .45s cubic-bezier(.3,1.1,.4,1)}#cap b{display:block;font-weight:500;color:#fff;font-size:var(--t2,clamp(20px,1.6vw,26px));line-height:1.3;letter-spacing:-.015em;text-wrap:balance}
+[data-peek=books] #cap{font-size:var(--t4,14px);line-height:1.4;max-width:min(420px,calc(100vw - 48px));animation:come .2s .22s both}[data-peek=books] #cap b{font-size:var(--t3,clamp(16px,1.2vw,20px))}
 #said{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #tag{z-index:20!important}
 /* the match: before the club's name the score as the television has it, which opens out as its line does */
 .pics .box{display:block;overflow:visible;height:calc(var(--bh)*var(--u));width:calc(var(--bw)*var(--u));margin-right:.1em;transform:none;clip-path:inset(-4px 50%);transition:clip-path .22s,opacity .16s}
 .box{--u:.0146em}.on .pics .box{clip-path:inset(-4px 0);transition:clip-path .32s cubic-bezier(.2,.7,.2,1) .04s,opacity .1s .03s}
 .box text{font-variant-numeric:lining-nums}
-@media (max-width:899px),(max-aspect-ratio:999/1000){#cap{font-size:16px}}
+@media (max-width:899px),(max-aspect-ratio:999/1000){#cap{font-size:var(--t3,16px)}[data-peek] #end{opacity:.18}}
 @media (prefers-reduced-motion:reduce){.pics .box,.on .pics .box{transition:none!important}}
 /* a small one of the thing, in its word's line. The line makes room as it comes up: quick to start, soft to stop */
 .thing{cursor:pointer}
